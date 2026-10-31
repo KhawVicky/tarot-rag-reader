@@ -1,0 +1,352 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: theme("fontFamily.body");
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-lg border border-oracleGold/25 bg-black/35 p-5 shadow-tarot backdrop-blur-md;
+  }
+
+  .gold-button {
+    @apply inline-flex min-h-12 items-center gap-2 rounded-md border border-oracleGold bg-oracleGold px-5 py-3 font-semibold text-midnight transition hover:bg-paleGold disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .icon-button {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-md border border-oracleGold/40 bg-oracleGold/10 text-paleGold transition hover:bg-oracleGold/20 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .ghost-button {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-[#c8bb93] transition hover:bg-white/10 hover:text-paleGold;
+  }
+
+  .field-label,
+  .section-kicker {
+    @apply mb-2 block text-xs font-semibold uppercase tracking-[0.22em] text-oracleGold;
+  }
+
+  .text-input {
+    @apply w-full rounded-md border border-oracleGold/25 bg-[#100a1c] px-3 py-3 text-paleGold outline-none transition placeholder:text-[#7d735d] focus:border-oracleGold;
+  }
+
+  .choice-card {
+    @apply rounded-md border border-oracleGold/20 bg-[#100a1c]/80 p-4 text-left transition hover:border-oracleGold/60;
+  }
+
+  .choice-card strong {
+    @apply block text-paleGold;
+  }
+
+  .choice-card span {
+    @apply mt-2 block text-sm leading-6 text-[#bdb292];
+  }
+
+  .choice-card-active {
+    @apply border-oracleGold bg-oracleGold/10;
+  }
+
+  .card-row {
+    @apply space-y-3 rounded-md border border-oracleGold/20 bg-[#0d0817] p-4;
+  }
+
+  .mode-tabs {
+    @apply grid grid-cols-2 gap-1 rounded-md border border-oracleGold/20 bg-[#0d0817] p-1;
+  }
+
+  .mode-tab {
+    @apply rounded px-3 py-2 text-sm text-[#bdb292] transition hover:bg-oracleGold/10 hover:text-paleGold;
+  }
+
+  .mode-tab-active {
+    @apply bg-oracleGold/15 text-paleGold shadow-inner;
+  }
+
+  .table-stage {
+    @apply space-y-4 rounded-md border border-oracleGold/20 bg-[radial-gradient(circle_at_50%_0%,rgba(112,67,148,.28),transparent_54%),#0d0817] p-4;
+  }
+
+  .draw-page-layout {
+    @apply flex flex-col gap-6;
+  }
+
+  .draw-spread-panel {
+    @apply space-y-5;
+  }
+
+  .draw-spread-list {
+    @apply grid w-full items-stretch gap-3;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .draw-spread-option {
+    @apply flex min-h-32 w-full max-w-none flex-col items-center justify-center text-center;
+  }
+
+  .draw-spread-option > div {
+    @apply flex flex-col items-center justify-center gap-2;
+  }
+
+  .draw-spread-option > span:last-child {
+    @apply mt-3;
+  }
+
+  .draw-spread-count {
+    @apply mt-0 shrink-0 rounded-full border border-oracleGold/30 px-2 py-0.5 text-xs text-oracleGold;
+  }
+
+  .draw-table-panel {
+    @apply space-y-5;
+  }
+
+  .table-stage-heading {
+    @apply flex items-start justify-between gap-3;
+  }
+
+  .table-stage-hint {
+    @apply text-sm leading-5 text-[#bdb292];
+  }
+
+  .shuffle-button {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-oracleGold/45 bg-oracleGold/10 px-3 py-2 text-xs text-paleGold transition hover:bg-oracleGold/20 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .drawn-card-grid {
+    @apply flex w-full flex-row flex-wrap items-start justify-center gap-5;
+  }
+
+  .drawn-card {
+    @apply w-full max-w-[232px] rounded-md p-0 text-center;
+  }
+
+  .drawn-card-empty {
+    @apply flex aspect-[2/3] min-h-56 flex-col items-center justify-center gap-1 border border-dashed border-oracleGold/35 bg-black/15 text-[#9b906f];
+  }
+
+  .drawn-card-revealed {
+    @apply border-0 bg-transparent text-[#22132b] shadow-none;
+  }
+
+  .manual-card-grid {
+    @apply flex w-full flex-row flex-wrap items-stretch justify-center gap-5;
+  }
+
+  .manual-card-slot {
+    @apply flex w-full max-w-[280px] flex-col gap-3 rounded-md border border-oracleGold/20 bg-[#0d0817] p-4;
+  }
+
+  .manual-card-preview {
+    @apply mx-auto w-full max-w-[178px];
+  }
+
+  .manual-card-preview-empty {
+    @apply flex aspect-[2/3] items-center justify-center rounded-md border border-dashed border-oracleGold/25 bg-black/15 p-3 text-center text-xs leading-5 text-[#9b906f];
+  }
+
+  .classic-card {
+    @apply relative aspect-[2/3] w-full rounded-md p-2 shadow-[0_12px_24px_rgba(0,0,0,.3)];
+    background: linear-gradient(145deg, #f4e5b5 0%, #bd9b5b 46%, #806039 100%);
+  }
+
+  .classic-card::before {
+    @apply pointer-events-none absolute inset-1 rounded border border-[#fff1bd]/60;
+    content: "";
+  }
+
+  .classic-card-frame {
+    @apply relative flex h-full flex-col items-center overflow-hidden rounded border border-[#5a3d3a]/70 px-3 py-3 text-center;
+    background: radial-gradient(circle at 50% 38%, rgba(255, 248, 211, 0.95), transparent 36%), linear-gradient(160deg, #ead59a, #b58b51);
+  }
+
+  .classic-card-frame::after {
+    @apply pointer-events-none absolute inset-3 rounded border border-[#6e4d3a]/30;
+    content: "";
+  }
+
+  .classic-card-corner {
+    @apply z-[1] flex w-full justify-between font-display text-sm text-[#392238];
+  }
+
+  .classic-card-art {
+    @apply z-[1] flex flex-1 flex-col items-center justify-center gap-3;
+  }
+
+  .classic-card-symbol {
+    @apply grid h-24 w-24 place-items-center rounded-full border border-[#72513c]/60 bg-[#f9eab7]/55 font-display text-6xl text-[#4e2d42] shadow-inner;
+  }
+
+  .classic-card-arcana {
+    @apply max-w-full text-[9px] uppercase tracking-[0.12em] text-[#5c3b43];
+  }
+
+  .classic-card-name {
+    @apply z-[1] font-display text-2xl text-[#28152f];
+  }
+
+  .classic-card-orientation {
+    @apply z-[1] mt-1 text-xs font-semibold tracking-[0.18em] text-[#4d2e40];
+  }
+
+  .classic-card-keywords {
+    @apply z-[1] mt-3 max-w-full truncate text-[10px] tracking-[0.05em] text-[#5c3b43];
+  }
+
+  .classic-card-reversed .classic-card-symbol {
+    @apply rotate-180;
+  }
+
+  .classic-card-image-card {
+    @apply overflow-hidden border border-[#c3a15e] p-0;
+    background: #e5d2a1;
+  }
+
+  .classic-card-image-card::before {
+    @apply z-[2] border-[#fff1bd]/80;
+  }
+
+  .classic-card-image {
+    @apply absolute inset-0 h-full w-full object-cover;
+  }
+
+  .classic-card-image-label {
+    @apply absolute inset-x-2 bottom-2 z-[3] flex flex-col items-center gap-0.5 rounded-sm bg-[#201328]/80 px-2 py-1 text-paleGold backdrop-blur-sm;
+  }
+
+  .classic-card-image-label span:first-child {
+    @apply font-display text-lg;
+  }
+
+  .classic-card-image-label span:last-child {
+    @apply text-[10px] tracking-[0.2em];
+  }
+
+  .classic-card-reversed .classic-card-image {
+    @apply rotate-180;
+  }
+
+  .drawn-card strong {
+    @apply text-sm leading-5;
+  }
+
+  .drawn-card span:last-child,
+  .drawn-card small {
+    @apply text-xs opacity-80;
+  }
+
+  .drawn-card-plus {
+    @apply text-2xl text-oracleGold;
+  }
+
+  .deck-toolbar {
+    @apply flex items-center justify-between gap-3 border-y border-oracleGold/15 py-2 text-xs uppercase tracking-[0.12em] text-[#a99c74];
+  }
+
+  .deck-fan {
+    @apply flex min-h-44 w-full items-end justify-center overflow-hidden rounded-md border border-oracleGold/20 bg-[radial-gradient(ellipse_at_50%_100%,rgba(112,67,148,.22),transparent_64%),rgba(0,0,0,.18)] px-10 pb-4 pt-6;
+    isolation: isolate;
+  }
+
+  .deck-card {
+    @apply relative min-w-0 flex-1 origin-bottom bg-transparent p-0 text-oracleGold shadow-none transition-[transform,opacity,filter] duration-200 hover:z-[200] disabled:cursor-not-allowed disabled:opacity-45 disabled:grayscale;
+    flex-basis: 0;
+    height: var(--fan-card-height, 8rem);
+    transform: translateY(var(--fan-lift, 0px)) rotate(var(--fan-rotation, 0deg));
+    z-index: var(--fan-index);
+  }
+
+  .deck-card-visual {
+    @apply pointer-events-none absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center justify-center overflow-hidden rounded-md border border-oracleGold/50 bg-[#211132] text-oracleGold shadow-[0_7px_15px_rgba(0,0,0,.24)] transition duration-200;
+    width: var(--fan-card-width, 5rem);
+    background-image: radial-gradient(circle at 50% 50%, rgba(231, 202, 121, 0.16) 0 2px, transparent 2px), linear-gradient(135deg, #2a1642, #100918);
+    background-size: 18px 18px, auto;
+  }
+
+  .deck-card:hover {
+    transform: translateY(calc(var(--fan-lift, 0px) - 12px)) rotate(var(--fan-rotation, 0deg)) scale(1.06);
+  }
+
+  .deck-card:hover .deck-card-visual {
+    @apply border-oracleGold bg-[#2a1642] text-paleGold;
+  }
+
+  .deck-fan-complete {
+    @apply opacity-70;
+  }
+
+  .deck-card-visual::before {
+    @apply pointer-events-none absolute inset-1 rounded border border-oracleGold/25;
+    content: "";
+  }
+
+  .deck-card-visual > span {
+    @apply relative text-lg;
+  }
+
+  @media (min-width: 640px) {
+    .draw-spread-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .draw-spread-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .deck-status {
+    @apply flex min-h-20 items-center justify-center gap-2 rounded border border-dashed border-oracleGold/25 text-sm text-[#bdb292];
+  }
+
+  .draw-question-panel {
+    @apply space-y-4 rounded-md border border-oracleGold/30 bg-oracleGold/10 p-4;
+  }
+
+  .orientation-button {
+    @apply rounded-md border border-oracleGold/20 bg-black/20 px-3 py-2 text-sm text-[#d8cda9] transition hover:border-oracleGold/60;
+  }
+
+  .orientation-active {
+    @apply border-oracleGold bg-oracleGold/15 text-paleGold;
+  }
+
+  .error-box {
+    @apply rounded-md border border-red-400/40 bg-red-950/40 p-3 text-sm text-red-100;
+  }
+
+  .result-title {
+    @apply font-display text-2xl text-paleGold;
+  }
+
+  .result-text {
+    @apply leading-8 text-[#d8cda9];
+  }
+
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 700ms ease-out both;
+}

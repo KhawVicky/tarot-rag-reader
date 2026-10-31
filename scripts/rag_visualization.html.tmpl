@@ -1,0 +1,502 @@
+<div id="rag-visualization" class="rag-viz" aria-labelledby="rag-viz-title">
+  <style>
+    #rag-visualization {
+      --background: light-dark(#f5f0e6, #090713);
+      --foreground: light-dark(#2c2330, #f4df9e);
+      --muted-foreground: light-dark(#756a67, #bdb292);
+      --border: light-dark(#d7c6ac, rgba(217, 183, 95, .22));
+      --surface: light-dark(#fffdf7, rgba(13, 8, 23, .86));
+      --surface-soft: light-dark(#eee7da, rgba(16, 10, 28, .75));
+      --series-1: #d9b75f;
+      --series-2: #bd8bf4;
+      --series-3: #71c7bb;
+      --series-4: #9d8e76;
+      box-sizing: border-box;
+      width: 100%;
+      color: var(--foreground);
+      background: var(--background);
+      font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #rag-visualization *,
+    #rag-visualization *::before,
+    #rag-visualization *::after { box-sizing: border-box; }
+
+    #rag-visualization button { font: inherit; }
+
+    .rag-viz__header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rag-viz__eyebrow,
+    .rag-viz__label {
+      margin: 0 0 7px;
+      color: var(--muted-foreground);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .rag-viz__title {
+      margin: 0;
+      color: var(--foreground);
+      font-size: clamp(27px, 4vw, 46px);
+      font-weight: 500;
+      letter-spacing: -.025em;
+      line-height: 1.05;
+    }
+
+    .rag-viz__subtitle {
+      max-width: 630px;
+      margin: 11px 0 0;
+      color: var(--muted-foreground);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+    }
+
+    .rag-viz__stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 20px;
+      min-width: 300px;
+    }
+
+    .rag-viz__stat { min-width: 72px; }
+
+    .rag-viz__stat strong {
+      display: block;
+      color: var(--foreground);
+      font-size: 25px;
+      font-weight: 500;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rag-viz__stat span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted-foreground);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+    }
+
+    .rag-viz__flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 0;
+      color: var(--muted-foreground);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    .rag-viz__flow span { white-space: nowrap; }
+    .rag-viz__flow b { color: var(--series-1); font-weight: 500; }
+
+    .rag-viz__main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(280px, .75fr);
+      gap: 26px;
+    }
+
+    .rag-viz__figure,
+    .rag-viz__detail { min-width: 0; }
+
+    .rag-viz__figure-head,
+    .rag-viz__detail-head,
+    .rag-viz__rail-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .rag-viz__figure-title,
+    .rag-viz__detail-title,
+    .rag-viz__rail-title {
+      margin: 0;
+      color: var(--foreground);
+      font-size: 19px;
+      font-weight: 500;
+    }
+
+    .rag-viz__figure-note,
+    .rag-viz__detail-note {
+      color: var(--muted-foreground);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+    }
+
+    .rag-viz__plot {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      min-height: 290px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(112, 67, 148, .24), transparent 49%),
+        var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .rag-viz__plot svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .rag-viz__grid-line { stroke: var(--border); stroke-width: .25; vector-effect: non-scaling-stroke; }
+    .rag-viz__axis { stroke: var(--muted-foreground); stroke-opacity: .42; stroke-width: .45; vector-effect: non-scaling-stroke; }
+    .rag-viz__axis-label { fill: var(--muted-foreground); font-family: "Microsoft YaHei", sans-serif; font-size: 2.2px; }
+
+    .rag-viz__point-layer { position: absolute; inset: 0; }
+
+    .rag-viz__point {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 50%;
+      background: var(--point-color);
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: width 140ms ease, height 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+    }
+
+    .rag-viz__point:hover,
+    .rag-viz__point:focus-visible,
+    .rag-viz__point[aria-pressed="true"] {
+      width: 20px;
+      height: 20px;
+      border-color: var(--foreground);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--point-color) 25%, transparent);
+      outline: none;
+    }
+
+    .rag-viz__legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-top: 10px;
+      color: var(--muted-foreground);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+    }
+
+    .rag-viz__legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .rag-viz__swatch { width: 8px; height: 8px; border-radius: 50%; background: var(--swatch-color); }
+
+    .rag-viz__detail {
+      padding-left: 22px;
+      border-left: 1px solid var(--border);
+    }
+
+    .rag-viz__detail-id {
+      overflow-wrap: anywhere;
+      margin: 0;
+      color: var(--foreground);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .rag-viz__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 16px; }
+    .rag-viz__tag {
+      padding: 3px 7px;
+      color: var(--muted-foreground);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+    }
+
+    .rag-viz__content {
+      min-height: 130px;
+      margin: 0;
+      padding: 13px;
+      color: var(--foreground);
+      background: var(--surface-soft);
+      border-left: 2px solid var(--series-1);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .rag-viz__meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .rag-viz__meta div { min-width: 0; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .rag-viz__meta span { display: block; color: var(--muted-foreground); font-family: "Microsoft YaHei", sans-serif; font-size: 10px; }
+    .rag-viz__meta strong { display: block; overflow: hidden; margin-top: 3px; color: var(--foreground); font-family: "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+
+    .rag-viz__vector-head { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; color: var(--muted-foreground); font-family: "Microsoft YaHei", sans-serif; font-size: 11px; }
+
+    .rag-viz__bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 92px;
+      margin-top: 9px;
+      padding: 6px 8px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rag-viz__bar { position: relative; flex: 1 1 0; min-width: 2px; max-width: 12px; border-radius: 2px 2px 0 0; opacity: .86; }
+    .rag-viz__bar.negative { align-self: flex-start; border-radius: 0 0 2px 2px; }
+    .rag-viz__bar.positive { align-self: flex-end; }
+
+    .rag-viz__vector-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
+    .rag-viz__vector-stats div { padding: 7px 8px; border: 1px solid var(--border); }
+    .rag-viz__vector-stats span { display: block; color: var(--muted-foreground); font-family: "Microsoft YaHei", sans-serif; font-size: 10px; }
+    .rag-viz__vector-stats strong { display: block; margin-top: 3px; color: var(--foreground); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    .rag-viz__rail { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+    .rag-viz__rail-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 10px; }
+    .rag-viz__rail-name { color: var(--muted-foreground); font-family: "Microsoft YaHei", sans-serif; font-size: 11px; }
+    .rag-viz__rail-name strong { display: block; color: var(--foreground); font-size: 12px; font-weight: 400; }
+    .rag-viz__rail-name span { display: block; margin-top: 2px; }
+    .rag-viz__rail-track { display: flex; gap: 2px; min-height: 17px; padding: 3px; overflow-x: auto; background: var(--surface-soft); }
+    .rag-viz__segment { flex: 0 0 4px; min-height: 11px; padding: 0; border: 0; border-radius: 1px; background: var(--segment-color); cursor: pointer; opacity: .6; }
+    .rag-viz__segment:hover,
+    .rag-viz__segment:focus-visible,
+    .rag-viz__segment[aria-pressed="true"] { opacity: 1; outline: 2px solid var(--foreground); outline-offset: 1px; }
+
+    @media (max-width: 760px) {
+      .rag-viz__header { display: block; }
+      .rag-viz__stats { justify-content: flex-start; min-width: 0; margin-top: 18px; }
+      .rag-viz__main { grid-template-columns: 1fr; }
+      .rag-viz__detail { padding-left: 0; border-top: 1px solid var(--border); border-left: 0; padding-top: 22px; }
+      .rag-viz__rail-row { grid-template-columns: 1fr; gap: 5px; }
+    }
+  </style>
+
+  <header class="rag-viz__header">
+    <div>
+      <p class="rag-viz__eyebrow">Developer view · RAG index</p>
+      <h1 id="rag-viz-title" class="rag-viz__title">Chunking &amp; Embedding</h1>
+      <p class="rag-viz__subtitle">点击向量点或切分色块，检查它对应的知识片段、元数据与向量摘要。</p>
+    </div>
+    <div id="rag-viz-stats" class="rag-viz__stats" aria-label="索引统计"></div>
+  </header>
+
+  <div class="rag-viz__flow" aria-label="RAG 数据流">
+    <span>知识原文</span><b>→</b><span>规则切分 Chunk</span><b>→</b><span>向量化</span><b>→</b><span>二维投影</span>
+  </div>
+
+  <main class="rag-viz__main">
+    <figure class="rag-viz__figure">
+      <div class="rag-viz__figure-head">
+        <h2 class="rag-viz__figure-title">Embedding constellation</h2>
+        <span id="rag-viz-map-note" class="rag-viz__figure-note"></span>
+      </div>
+      <div id="rag-viz-plot" class="rag-viz__plot" role="img" aria-label="Embedding 二维投影图">
+        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line class="rag-viz__grid-line" x1="0" x2="100" y1="25" y2="25" />
+          <line class="rag-viz__grid-line" x1="0" x2="100" y1="50" y2="50" />
+          <line class="rag-viz__grid-line" x1="0" x2="100" y1="75" y2="75" />
+          <line class="rag-viz__grid-line" x1="25" x2="25" y1="0" y2="100" />
+          <line class="rag-viz__grid-line" x1="50" x2="50" y1="0" y2="100" />
+          <line class="rag-viz__grid-line" x1="75" x2="75" y1="0" y2="100" />
+          <line class="rag-viz__axis" x1="0" x2="100" y1="100" y2="100" />
+          <line class="rag-viz__axis" x1="0" x2="0" y1="0" y2="100" />
+          <text class="rag-viz__axis-label" x="84" y="97">主成分 1 →</text>
+          <text class="rag-viz__axis-label" transform="rotate(-90 2 18)" x="2" y="18">主成分 2 →</text>
+        </svg>
+        <div id="rag-viz-point-layer" class="rag-viz__point-layer"></div>
+      </div>
+      <div id="rag-viz-legend" class="rag-viz__legend" aria-label="来源图例"></div>
+    </figure>
+
+    <aside class="rag-viz__detail" aria-live="polite">
+      <div class="rag-viz__detail-head">
+        <p class="rag-viz__label">Selected chunk</p>
+        <span id="rag-viz-detail-index" class="rag-viz__detail-note"></span>
+      </div>
+      <h2 id="rag-viz-detail-id" class="rag-viz__detail-id">—</h2>
+      <div id="rag-viz-tags" class="rag-viz__tags"></div>
+      <p id="rag-viz-content" class="rag-viz__content">选择一个 Chunk 查看原文。</p>
+      <div id="rag-viz-meta" class="rag-viz__meta"></div>
+      <div class="rag-viz__vector-head"><span>Embedding 维度分桶</span><span>正 / 负方向</span></div>
+      <div id="rag-viz-bars" class="rag-viz__bars" aria-label="Embedding 维度分桶图"></div>
+      <div id="rag-viz-vector-stats" class="rag-viz__vector-stats"></div>
+    </aside>
+  </main>
+
+  <section class="rag-viz__rail" aria-labelledby="rag-viz-rail-title">
+    <div class="rag-viz__rail-head">
+      <h2 id="rag-viz-rail-title" class="rag-viz__rail-title">Chunking sequence</h2>
+      <span class="rag-viz__figure-note">色块 = 一个 Chunk</span>
+    </div>
+    <div id="rag-viz-rails"></div>
+  </section>
+
+  <script>
+    (() => {
+      const data = __RAG_DATA__;
+      const root = document.getElementById("rag-visualization");
+      if (!root || !data || !Array.isArray(data.points)) return;
+
+      const colors = {
+        tarot_card_catalog: "var(--series-1)",
+        tarot_source_text: "var(--series-2)",
+        tarot_source_pdf: "var(--series-3)",
+        unknown: "var(--series-4)",
+      };
+      const sourceLabels = {
+        tarot_card_catalog: "78 张牌义目录",
+        tarot_source_text: "塔罗原文文本",
+        tarot_source_pdf: "塔罗 PDF",
+        unknown: "未知来源",
+      };
+      const sectionLabels = {
+        general: "总体牌义",
+        orientation: "正逆位",
+        symbolic_links: "象征关系",
+        ocr_text: "原文文本",
+        pdf_text: "PDF 文本",
+        unknown: "未分类",
+      };
+      const labelForSource = (value) => sourceLabels[value] || value;
+      const labelForSection = (value) => sectionLabels[value] || value;
+      const pointColor = (point) => colors[point.source] || colors.unknown;
+      const pointLayer = document.getElementById("rag-viz-point-layer");
+      const selectedId = { value: data.points[0] ? data.points[0].id : "" };
+      const pointButtons = new Map();
+      const segmentButtons = new Map();
+
+      const stats = [
+        [data.indexed_chunk_count, "Chunks"],
+        [data.dimensions, "维度"],
+        [data.provider === "local" ? "Local" : data.provider, "Provider"],
+        [(data.projection.explained_variance.reduce((sum, value) => sum + value, 0) * 100).toFixed(1) + "%", "2D variance"],
+      ];
+      document.getElementById("rag-viz-stats").innerHTML = stats.map(([value, label]) => `<div class="rag-viz__stat"><strong>${value}</strong><span>${label}</span></div>`).join("");
+      document.getElementById("rag-viz-map-note").textContent = `${data.projection.method} · ${data.embedding_model}`;
+
+      const sourceOrder = Object.keys(data.source_counts);
+      document.getElementById("rag-viz-legend").innerHTML = sourceOrder.map((source) => `<span><i class="rag-viz__swatch" style="--swatch-color:${colors[source] || colors.unknown}"></i>${labelForSource(source)} · ${data.source_counts[source]}</span>`).join("");
+
+      function addPoint(point) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "rag-viz__point";
+        button.style.left = `${point.x * 96 + 2}%`;
+        button.style.top = `${(1 - point.y) * 92 + 4}%`;
+        button.style.setProperty("--point-color", pointColor(point));
+        button.setAttribute("aria-label", `${point.id}，${labelForSection(point.section)}`);
+        button.setAttribute("data-tooltip", `${point.id} · ${labelForSection(point.section)} · ${point.content_length} 字符`);
+        button.addEventListener("click", () => selectPoint(point.id));
+        pointLayer.appendChild(button);
+        pointButtons.set(point.id, button);
+      }
+
+      function addTag(text) {
+        const tag = document.createElement("span");
+        tag.className = "rag-viz__tag";
+        tag.textContent = text;
+        return tag;
+      }
+
+      function renderMeta(point) {
+        const container = document.getElementById("rag-viz-meta");
+        container.replaceChildren();
+        Object.entries(point.metadata || {}).forEach(([key, value]) => {
+          const cell = document.createElement("div");
+          const label = document.createElement("span");
+          const content = document.createElement("strong");
+          label.textContent = key;
+          content.textContent = Array.isArray(value) ? value.join("、") : String(value ?? "—");
+          cell.append(label, content);
+          container.appendChild(cell);
+        });
+      }
+
+      function renderVector(point) {
+        const bars = document.getElementById("rag-viz-bars");
+        bars.replaceChildren();
+        point.vector_preview.forEach((value, index) => {
+          const bar = document.createElement("span");
+          bar.className = `rag-viz__bar ${value >= 0 ? "positive" : "negative"}`;
+          bar.style.height = `${Math.max(6, Math.min(100, Math.abs(value) * 100))}%`;
+          bar.style.background = value >= 0 ? "var(--series-1)" : "var(--series-2)";
+          bar.setAttribute("data-tooltip", `分桶 ${index + 1}: ${value.toFixed(4)}`);
+          bars.appendChild(bar);
+        });
+        const stats = [
+          [point.vector_stats.dimensions, "维度"],
+          [point.vector_stats.norm.toFixed(4), "范数"],
+          [point.vector_stats.non_zero, "非零维度"],
+          [`${point.vector_stats.min.toFixed(3)} / ${point.vector_stats.max.toFixed(3)}`, "最小 / 最大"],
+        ];
+        document.getElementById("rag-viz-vector-stats").innerHTML = stats.map(([value, label]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join("");
+      }
+
+      function selectPoint(id) {
+        const point = data.points.find((item) => item.id === id);
+        if (!point) return;
+        selectedId.value = id;
+        pointButtons.forEach((button, pointId) => button.setAttribute("aria-pressed", String(pointId === id)));
+        segmentButtons.forEach((button, pointId) => button.setAttribute("aria-pressed", String(pointId === id)));
+        document.getElementById("rag-viz-detail-index").textContent = `#${point.index + 1} · ${point.content_length} 字符`;
+        document.getElementById("rag-viz-detail-id").textContent = point.id;
+        document.getElementById("rag-viz-content").textContent = point.content;
+        const tags = document.getElementById("rag-viz-tags");
+        tags.replaceChildren(addTag(labelForSource(point.source)), addTag(labelForSection(point.section)));
+        renderMeta(point);
+        renderVector(point);
+      }
+
+      data.points.forEach(addPoint);
+
+      const grouped = new Map();
+      data.points.forEach((point) => {
+        const group = grouped.get(point.source) || [];
+        group.push(point);
+        grouped.set(point.source, group);
+      });
+      const railRoot = document.getElementById("rag-viz-rails");
+      grouped.forEach((points, source) => {
+        const row = document.createElement("div");
+        row.className = "rag-viz__rail-row";
+        const label = document.createElement("div");
+        label.className = "rag-viz__rail-name";
+        label.innerHTML = `<strong>${labelForSource(source)}</strong><span>${points.length} chunks</span>`;
+        const track = document.createElement("div");
+        track.className = "rag-viz__rail-track";
+        points.forEach((point) => {
+          const segment = document.createElement("button");
+          segment.type = "button";
+          segment.className = "rag-viz__segment";
+          segment.style.setProperty("--segment-color", pointColor(point));
+          segment.setAttribute("aria-label", `查看 ${point.id}`);
+          segment.setAttribute("data-tooltip", `${point.id} · ${labelForSection(point.section)}`);
+          segment.addEventListener("click", () => selectPoint(point.id));
+          track.appendChild(segment);
+          segmentButtons.set(point.id, segment);
+        });
+        row.append(label, track);
+        railRoot.appendChild(row);
+      });
+
+      if (selectedId.value) selectPoint(selectedId.value);
+    })();
+  </script>
+</div>

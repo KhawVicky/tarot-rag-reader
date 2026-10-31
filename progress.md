@@ -1,0 +1,26 @@
+# Progress
+
+## 2026-10-28
+
+- Inspected README, frontend routes/pages/styles, backend RAG modules, API models, tests and current `.env` configuration.
+- Confirmed the live Chroma index is available with 412 chunks and 768-dimensional local embeddings.
+- Added reusable snapshot/projection logic in `backend/app/rag/vector_store.py` for developer inspection.
+- Added `scripts/rag_visualization.html.tmpl` and `scripts/generate_rag_visualization.py`; the generated artifact is standalone, embeds real data, and supports clickable Chunk/Embedding inspection.
+- Removed the product `/rag` route, home-page entry, API endpoint, frontend types/page/styles and temporary product verification script after clarifying this should not appear in the frontend.
+- Generated and rendered `rag-chunking-embedding.html` in the thread visualization directory: 412 points, 412 chunk rails, 768 dimensions.
+- `npm run build` passed after cleanup; the frontend no longer contains the RAG visualization route or entry point.
+- `python -m py_compile app\main.py app\rag\vector_store.py` and the 5 non-TestClient backend tests passed earlier; Chroma emitted its existing non-blocking telemetry warning while generating the artifact.
+- Full browser smoke remains blocked by this host's Python 3.13 Windows asyncio socketpair issue; the standalone visualization was rendered with the visualization toolchain.
+- Updated the Gemini chat model to `gemini-3.8-flash` in `.env`, the settings default, and `.env.example`; settings loading and Python syntax checks passed.
+- Added transient-error fallback: if `gemini-3.8-flash` returns 429/5xx/UNAVAILABLE, the backend retries with `gemini-3.1-flash-lite` instead of returning a failed reading.
+- Changed multi-card retrieval to guarantee card-specific catalog contexts for every selected card, and added a `牌阵综合解读` result section that links all positions, orientations and card relationships instead of presenting only separate single-card paragraphs.
+- Verified the three-card flow in the browser with three selected cards: the result page contained all three cards, an integrated synthesis, card interaction, element analysis and numerology analysis; the API returned 200.
+
+## 2026-10-31
+
+- Started a Render Free deployment trial after inspecting the project architecture and free-tier constraints.
+- Read the Render/Sites and planning workflow instructions.
+- Confirmed the deployment gaps: production API base, Chroma index creation on a clean host, and hosted source availability; no code changes made yet.
+- Added Render production configuration: CORS support for Render origins, deploy-time frontend API base normalization, and root `render.yaml` defining a free FastAPI service plus a free Vite static site.
+- Added README deployment notes; the Render backend rebuilds the card-catalog Chroma index during the build and keeps Gemini secrets out of source.
+- The frontend production build passed. A combined backend test command was stopped because the existing TestClient/Windows Python 3.13 asyncio socketpair issue reappeared; no deployment-specific test failure was observed.

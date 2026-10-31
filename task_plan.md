@@ -1,0 +1,53 @@
+# RAG Chunking & Embedding 开发者可视化
+
+## Goal
+
+提供一个仅供开发者查看的独立可视化工件，展示真实知识库的 Chunk 切分、Embedding 摘要与二维投影；不把调试内容放进 Tarot 产品前端。
+
+## Phases
+
+- [complete] Phase 1: 梳理现有 RAG 数据流与 UI 结构
+- [complete] Phase 2: 增加可复用的真实索引快照与投影逻辑
+- [complete] Phase 3: 创建独立的开发者可视化模板与生成脚本
+- [complete] Phase 4: 从产品前端移除调试页面、路由与入口
+- [complete] Phase 5: 构建、生成并渲染验证独立可视化
+
+## Render 免费部署试验（2026-10-31）
+
+### Goal
+
+把当前 Tarot 应用整理成可在 Render Free 上运行的前后端部署形态，完成本地构建验证，并在不暴露 API Key 的前提下尝试发布。
+
+### Phases
+
+- [complete] Phase 6: 梳理 Render 部署边界与当前项目缺口
+- [complete] Phase 7: 增加生产启动、静态前端和 Chroma 索引构建配置
+- [in_progress] Phase 8: 运行前端构建、后端检查与部署前 smoke test
+- [pending] Phase 9: 尝试 Render 发布并记录结果/阻塞
+
+### Decisions
+
+- 采用 Render Free 的 Static Site + Web Service 组合，前端和后端分开部署，保持改动小。
+- 免费服务不依赖运行时本地写入的持久数据；Chroma 索引在部署阶段/启动阶段重建。
+- `GEMINI_API_KEY` 只通过托管平台环境变量提供，不写入仓库或构建产物。
+
+### Errors Encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| 当前工作区不是 Git 仓库 | 1 | 先完成本地生产配置与检查；发布阶段再连接 GitHub/Render。 |
+| Windows Python 3.13 的 TestClient/asyncio socketpair 测试卡住 | 1 | 中止卡住的整组测试，改跑不依赖 TestClient 的测试与静态检查；这是已有环境问题。 |
+
+## Decisions
+
+- 使用现有 Chroma collection 的真实 documents、metadata 与 embeddings，不构造演示假数据。
+- 二维图使用轻量确定性投影，避免新增 Python 科学计算依赖；独立 HTML 内嵌真实数据，不依赖服务端接口或网络请求。
+- 产品前端不增加 `/rag` 页面；需要查看时由生成脚本产出开发者可视化工件。
+
+## Errors Encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| PowerShell empty pipe element | 1 | 仅检查计划文件的命令语法有误，改用直接存在性判断/继续创建计划。 |
+| `with_server.py` / Uvicorn did not expose local ports | 1 | 诊断显示 Windows Python 3.13 asyncio 在创建 socketpair 时阻塞；改用直接构建、纯数据快照和静态页面编译验证。 |
+| Full pytest/TestClient stalled | 1 | 已确认依赖 TestClient 的既有测试卡在同一环境层；改跑不依赖 TestClient 的 5 个测试，全部通过。 |

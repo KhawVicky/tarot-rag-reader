@@ -1,0 +1,13 @@
+{
+  "name": "tarot-rag-reader",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1",
+    "dev:frontend": "npm --prefix frontend run dev -- --host 127.0.0.1 --port 5174",
+    "dev:backend": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Set-Location backend; python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000\"",
+    "build": "npm --prefix frontend run build",
+    "test": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Set-Location backend; python -m pytest\""
+  }
+}
+
