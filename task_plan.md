@@ -55,7 +55,7 @@
 
 - [complete] Phase 10: 从 Render 日志定位状态 132 重启
 - [complete] Phase 11: 替换线上不稳定的 Chroma 查询路径并完成本地构建/测试
-- [in_progress] Phase 12: 推送并验证线上三张牌解牌请求（第二版修复待部署）
+- [complete] Phase 12: 推送并验证线上三张牌解牌请求（第二版修复已上线并通过实测）
 
 ## Decisions
 
