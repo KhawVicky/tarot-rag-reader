@@ -23,7 +23,7 @@
 - [complete] Phase 6: 梳理 Render 部署边界与当前项目缺口
 - [complete] Phase 7: 增加生产启动、静态前端和 Chroma 索引构建配置
 - [complete] Phase 8: 运行前端构建、后端检查与部署前 smoke test
-- [in_progress] Phase 9: 尝试 Render 发布并记录结果/阻塞
+- [in_progress] Phase 9: 尝试 Render 发布并记录结果/阻塞（Blueprint 已提交，服务正在创建）
 
 ### Decisions
 
@@ -38,6 +38,9 @@
 | 当前工作区不是 Git 仓库 | 1 | 先完成本地生产配置与检查；发布阶段再连接 GitHub/Render。 |
 | Windows Python 3.13 的 TestClient/asyncio socketpair 测试卡住 | 1 | 中止卡住的整组测试，改跑不依赖 TestClient 的测试与静态检查；这是已有环境问题。 |
 | GitHub 浏览器页面要求用户登录 | 1 | 已打开并保留 GitHub 登录页；不代填账号、密码或验证码，等待用户自行登录后继续。 |
+| Render 需要 GitHub App 授权 | 1 | 已在用户 Chrome 中完成邮箱验证、限定 Render 只访问 `tarot-rag-reader`，并成功导入 Blueprint。 |
+| Render Blueprint 需要敏感环境变量 | 1 | 已读取出 `tarot-api` / `tarot-web` 配置；停在 `GEMINI_API_KEY` Value 输入框，等待用户自行粘贴密钥。 |
+| Render Blueprint 名称必填 | 1 | 填入 `tarot-rag-reader` 后已成功提交 Blueprint；当前同步状态为 running。 |
 
 ## Decisions
 
