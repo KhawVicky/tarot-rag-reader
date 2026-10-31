@@ -41,6 +41,8 @@
 | Render 需要 GitHub App 授权 | 1 | 已在用户 Chrome 中完成邮箱验证、限定 Render 只访问 `tarot-rag-reader`，并成功导入 Blueprint。 |
 | Render Blueprint 需要敏感环境变量 | 1 | 已读取出 `tarot-api` / `tarot-web` 配置；停在 `GEMINI_API_KEY` Value 输入框，等待用户自行粘贴密钥。 |
 | Render Blueprint 名称必填 | 1 | 填入 `tarot-rag-reader` 后已成功提交 Blueprint；当前同步状态为 running。 |
+| 静态站直达 `/draw` 返回 404 | 1 | 增加 `/*` → `/index.html` 的 SPA rewrite，并已推送；直达路由随后正常加载。 |
+| 前端线上 `Failed to fetch` | 1 | Render `fromService.property: host` 指向私网 hostname；改为引用 API 的 `RENDER_EXTERNAL_URL`，让静态站使用公开 HTTPS 地址。 |
 
 ## Decisions
 

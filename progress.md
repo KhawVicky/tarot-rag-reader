@@ -34,3 +34,6 @@
 - Render detected the two free services from `render.yaml`: `tarot-api` (web service) and `tarot-web` (static site). The deployment page is waiting for the user to paste `GEMINI_API_KEY` into the secret Value field; the key has not been read or entered by the assistant.
 - The user supplied `GEMINI_API_KEY` directly in Render. Blueprint `tarot-rag-reader` was submitted successfully from commit `f621f45`; Render currently shows the sync as `running` while creating `tarot-api` and `tarot-web`.
 - Render created the free API service at `https://tarot-api-ey4t.onrender.com`; its first deploy is still `Building`. The free frontend service is still being created by the same Blueprint sync.
+- Both Render services eventually reached `Deployed`; API health returned `{"status":"ok"}` and the frontend loaded its home page.
+- Direct `/draw` initially returned 404, so `render.yaml` now includes the Render SPA rewrite `/*` → `/index.html`; commit `899c460` was pushed and the direct route loaded afterward.
+- The direct route then exposed a production wiring issue: `fromService.property: host` supplied Render's private hostname to the static build, causing `Failed to fetch`. Updated `VITE_API_BASE` to reference `RENDER_EXTERNAL_URL`; this fix is prepared locally and needs the next push/sync before final frontend verification.
