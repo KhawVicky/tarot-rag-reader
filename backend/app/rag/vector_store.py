@@ -2,9 +2,6 @@ import math
 import re
 from pathlib import Path
 
-import chromadb
-from chromadb.config import Settings as ChromaSettings
-
 from app.config import Settings, get_settings
 from app.knowledge import load_tarot_cards, validate_tarot_cards
 from app.models import DrawnCard, RetrievedContext
@@ -23,6 +20,9 @@ def _embedding_function(settings: Settings):
 
 
 def get_collection(settings: Settings | None = None):
+    import chromadb
+    from chromadb.config import Settings as ChromaSettings
+
     settings = settings or get_settings()
     client = chromadb.PersistentClient(
         path=str(settings.vector_store_path),
@@ -48,6 +48,9 @@ def build_knowledge_chunks(settings: Settings | None = None) -> list[KnowledgeCh
 
 
 def rebuild_index(settings: Settings | None = None) -> int:
+    import chromadb
+    from chromadb.config import Settings as ChromaSettings
+
     settings = settings or get_settings()
     chunks = build_knowledge_chunks(settings)
     client = chromadb.PersistentClient(
@@ -101,14 +104,12 @@ def _rank_retrieval_rows(rows: list[tuple[str, str, dict]], query: str) -> list[
 
 
 def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], limit: int = 10) -> list[RetrievedContext]:
-    collection = get_collection()
-    indexed = collection.get(include=["documents", "metadatas"])
-    ids = indexed.get("ids") or []
-    documents = indexed.get("documents") or []
-    metadatas = indexed.get("metadatas") or []
+    # Render Free can terminate native Chroma operations with status 132 on request.
+    # The deployed catalog is small enough to rank in-process without loading Chroma.
+    chunks = build_knowledge_chunks()
     rows = [
-        (str(chunk_id), document, dict(metadata or {}))
-        for chunk_id, document, metadata in zip(ids, documents, metadatas)
+        (chunk.id, chunk.content, dict(chunk.metadata))
+        for chunk in chunks
     ]
     contexts: list[RetrievedContext] = []
     seen_ids: set[str] = set()

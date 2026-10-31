@@ -43,7 +43,7 @@
 | Render Blueprint 名称必填 | 1 | 填入 `tarot-rag-reader` 后已成功提交 Blueprint；当前同步状态为 running。 |
 | 静态站直达 `/draw` 返回 404 | 1 | 增加 `/*` → `/index.html` 的 SPA rewrite，并已推送；直达路由随后正常加载。 |
 | 前端线上 `Failed to fetch` | 1 | Render `fromService.property: host` 指向私网 hostname；改为引用 API 的 `RENDER_EXTERNAL_URL`，让静态站使用公开 HTTPS 地址。 |
-| 线上 `/api/readings` 请求后 API 实例以状态 132 重启 | 1 | 避开 Chroma native `collection.query` 路径，改为读取已建索引并用轻量纯 Python 词法排序；本地检索验证返回 10 个上下文。 |
+| 线上 `/api/readings` 请求后 API 实例以状态 132 重启 | 2 | 先避开 Chroma native `collection.query` 仍不足；进一步让线上检索完全使用知识库文件和纯 Python 排序，并将 Chroma 改为按需惰性导入。 |
 
 ## 线上解牌失败修复（2026-10-31）
 
@@ -55,7 +55,7 @@
 
 - [complete] Phase 10: 从 Render 日志定位状态 132 重启
 - [complete] Phase 11: 替换线上不稳定的 Chroma 查询路径并完成本地构建/测试
-- [in_progress] Phase 12: 推送并验证线上三张牌解牌请求
+- [in_progress] Phase 12: 推送并验证线上三张牌解牌请求（第二版修复待部署）
 
 ## Decisions
 

@@ -47,3 +47,5 @@
 - Render 日志对应到 `/api/readings` 的 CORS 预检后，API 实例以状态 132 重启；随后服务自动恢复。GET 牌阵/牌堆接口正常，故问题集中在解牌请求内部。
 - 将 `backend/app/rag/vector_store.py` 的检索从 Chroma `collection.query` 改为一次读取已有 documents/metadata，再按卡牌和查询词做轻量纯 Python 排序，避免 Render Free CPU 上触发 native 查询路径；本地三张牌检索返回 10 个上下文。
 - 本地 `npm run build` 通过，6 个聚焦后端测试通过；代码尚未推送，Phase 12 等待发布后线上验证。
+- 第一版部署后仍复现状态 132，说明仅改掉 `collection.query` 不够；已进一步移除线上请求对 Chroma `get_collection` / `collection.get` 的依赖，并把 Chroma 改为惰性导入。线上解牌现在直接从部署内的 78 张牌知识库构造 234 个小块，再用纯 Python 词法排序，Chroma 仍只在构建索引或开发者可视化时使用。
+- 第二版本地验证通过：前端构建、6 个聚焦后端测试、Python 编译，以及三张牌检索 10 个上下文均通过；待推送并重新验证线上解牌。
