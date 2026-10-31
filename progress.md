@@ -24,3 +24,7 @@
 - Added Render production configuration: CORS support for Render origins, deploy-time frontend API base normalization, and root `render.yaml` defining a free FastAPI service plus a free Vite static site.
 - Added README deployment notes; the Render backend rebuilds the card-catalog Chroma index during the build and keeps Gemini secrets out of source.
 - The frontend production build passed. A combined backend test command was stopped because the existing TestClient/Windows Python 3.13 asyncio socketpair issue reappeared; no deployment-specific test failure was observed.
+- The focused backend checks passed: 6 tests, Python compilation, 412 deploy-time knowledge chunks, and `render.yaml` parsing.
+- Created a separate writable deployment Git directory and committed the source as `a875c99`; the workspace's default `.git` remains protected/read-only.
+- Render publication is currently waiting at GitHub sign-in because the connected GitHub account has no accessible repository and the local GitHub CLI token is invalid. The GitHub sign-in tab was preserved for user handoff.
+- Switched to the requested Git/GitHub push workflow. Created the private `KhawVicky/tarot-rag-reader` repository in the user's Chrome; no source files were uploaded through the web file picker. `gh auth login --web` is waiting for the user to enter its one-time device code in Chrome before the local commit can be pushed.
