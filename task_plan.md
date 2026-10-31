@@ -23,7 +23,7 @@
 - [complete] Phase 6: 梳理 Render 部署边界与当前项目缺口
 - [complete] Phase 7: 增加生产启动、静态前端和 Chroma 索引构建配置
 - [complete] Phase 8: 运行前端构建、后端检查与部署前 smoke test
-- [in_progress] Phase 9: 尝试 Render 发布并记录结果/阻塞（Blueprint 已提交，服务正在创建）
+- [complete] Phase 9: 尝试 Render 发布并记录结果（前后端已部署并完成线上抽牌验证）
 
 ### Decisions
 

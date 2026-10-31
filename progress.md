@@ -37,3 +37,6 @@
 - Both Render services eventually reached `Deployed`; API health returned `{"status":"ok"}` and the frontend loaded its home page.
 - Direct `/draw` initially returned 404, so `render.yaml` now includes the Render SPA rewrite `/*` → `/index.html`; commit `899c460` was pushed and the direct route loaded afterward.
 - The direct route then exposed a production wiring issue: `fromService.property: host` supplied Render's private hostname to the static build, causing `Failed to fetch`. Updated `VITE_API_BASE` to reference `RENDER_EXTERNAL_URL`; this fix is prepared locally and needs the next push/sync before final frontend verification.
+- Render synced commit `190ef06`; the static environment now contains `https://tarot-api-ey4t.onrender.com`, and the frontend rebuild is live.
+- Final online verification passed in the user's Chrome: `/draw` loads directly, all four spreads appear, the 78-card deck loads, a card can be drawn and shows a classic card face (`星币皇后 正位`), and the drawn card becomes disabled to prevent duplicate selection.
+- Deployment URLs: frontend `https://tarot-web-31pf.onrender.com`, API `https://tarot-api-ey4t.onrender.com`.
