@@ -40,3 +40,10 @@
 - Render synced commit `190ef06`; the static environment now contains `https://tarot-api-ey4t.onrender.com`, and the frontend rebuild is live.
 - Final online verification passed in the user's Chrome: `/draw` loads directly, all four spreads appear, the 78-card deck loads, a card can be drawn and shows a classic card face (`星币皇后 正位`), and the drawn card becomes disabled to prevent duplicate selection.
 - Deployment URLs: frontend `https://tarot-web-31pf.onrender.com`, API `https://tarot-api-ey4t.onrender.com`.
+
+## 线上解牌失败修复（2026-10-31）
+
+- 用户手机截图显示三张牌和牌背已正常加载，但点击解牌后显示 `Load failed`。
+- Render 日志对应到 `/api/readings` 的 CORS 预检后，API 实例以状态 132 重启；随后服务自动恢复。GET 牌阵/牌堆接口正常，故问题集中在解牌请求内部。
+- 将 `backend/app/rag/vector_store.py` 的检索从 Chroma `collection.query` 改为一次读取已有 documents/metadata，再按卡牌和查询词做轻量纯 Python 排序，避免 Render Free CPU 上触发 native 查询路径；本地三张牌检索返回 10 个上下文。
+- 本地 `npm run build` 通过，6 个聚焦后端测试通过；代码尚未推送，Phase 12 等待发布后线上验证。

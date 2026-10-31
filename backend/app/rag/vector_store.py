@@ -1,4 +1,5 @@
 import math
+import re
 from pathlib import Path
 
 import chromadb
@@ -79,16 +80,41 @@ def build_retrieval_query(question: str, spread_name: str, cards: list[DrawnCard
     return f"用户问题：{question}\n牌阵：{spread_name}\n抽到的牌：{card_text}\n请检索牌义、正逆位、象征、元素、数字学、牌组关系。"
 
 
+_LEXICAL_TOKEN_PATTERN = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]")
+
+
+def _lexical_tokens(text: str) -> set[str]:
+    return set(_LEXICAL_TOKEN_PATTERN.findall(text.lower()))
+
+
+def _rank_retrieval_rows(rows: list[tuple[str, str, dict]], query: str) -> list[tuple[str, str, dict]]:
+    query_tokens = _lexical_tokens(query)
+    section_priority = {"orientation": 3, "general": 2, "symbolic_links": 1}
+
+    def score(row: tuple[str, str, dict]) -> tuple[int, int]:
+        _, document, metadata = row
+        overlap = len(query_tokens & _lexical_tokens(document))
+        priority = section_priority.get(str(metadata.get("section", "")), 0)
+        return overlap, priority
+
+    return sorted(rows, key=score, reverse=True)
+
+
 def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], limit: int = 10) -> list[RetrievedContext]:
     collection = get_collection()
+    indexed = collection.get(include=["documents", "metadatas"])
+    ids = indexed.get("ids") or []
+    documents = indexed.get("documents") or []
+    metadatas = indexed.get("metadatas") or []
+    rows = [
+        (str(chunk_id), document, dict(metadata or {}))
+        for chunk_id, document, metadata in zip(ids, documents, metadatas)
+    ]
     contexts: list[RetrievedContext] = []
     seen_ids: set[str] = set()
 
-    def append_results(result: dict) -> None:
-        ids = result.get("ids", [[]])[0]
-        documents = result.get("documents", [[]])[0]
-        metadatas = result.get("metadatas", [[]])[0]
-        for chunk_id, document, metadata in zip(ids, documents, metadatas):
+    def append_rows(selected_rows: list[tuple[str, str, dict]]) -> None:
+        for chunk_id, document, metadata in selected_rows:
             if str(chunk_id) in seen_ids:
                 continue
             seen_ids.add(str(chunk_id))
@@ -108,21 +134,11 @@ def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], l
             f"牌面：{card.card_name}（{'正位' if card.orientation == 'upright' else '逆位'}）\n"
             "请检索这张牌的总体牌义、正逆位、象征、元素、数字学和牌组关系。"
         )
-        append_results(
-            collection.query(
-                query_texts=[card_query],
-                n_results=per_card_limit,
-                where={"card_name": card.card_name},
-            )
-        )
+        card_rows = [row for row in rows if row[2].get("card_name") == card.card_name]
+        append_rows(_rank_retrieval_rows(card_rows, card_query)[:per_card_limit])
 
     if len(contexts) < limit:
-        append_results(
-            collection.query(
-                query_texts=[build_retrieval_query(question, spread_name, cards)],
-                n_results=limit,
-            )
-        )
+        append_rows(_rank_retrieval_rows(rows, build_retrieval_query(question, spread_name, cards)))
     return contexts[:limit]
 
 
