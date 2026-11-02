@@ -62,3 +62,7 @@
 - 增加后端 Gemini 45 秒请求超时、Gemini 3.8 Flash 低思考级别，以及单实例最多 2 个并发解读；忙时返回 429 而不是让请求无限排队。
 - `npm run build`、Python 编译和 6 个不依赖 TestClient 的后端测试通过；`test_deck.py` 的 CORS TestClient 用例仍复现既有 Windows Python 3.13 asyncio 卡住问题。
 - 提交 `7d9b5d7` 已推送并上线 Render；线上真实三张牌提交成功进入 `/result`，移动端等待链路已完成验证。
+
+## 2026-11-02（入口与移动牌阵）
+
+- 开始处理入口与布局反馈：根路径改为直接进入抽牌桌，新增全局 logo/header/menu，增强牌背跃起反馈，并固定手机三张牌横向排列。

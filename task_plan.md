@@ -98,3 +98,22 @@
 - 前端为目录请求设置 75 秒超时，为解读设置 90 秒可取消超时，并显示明确的生成中/网络错误提示。
 - 前端构建、Python 编译、6 个不依赖 TestClient 的后端测试通过；既有 Windows Python 3.13 TestClient CORS 测试仍会卡住。
 - 提交 `7d9b5d7` 已部署到 Render；线上三张牌测试成功进入 `/result`，生产页面确认加载 `deck-card-arrive` 动画和触摸操作样式。
+
+## 入口、Header 与移动牌阵布局（2026-11-02）
+
+### Goal
+
+让抽牌桌成为产品默认入口，加入统一 logo/header/menu，强化牌背跃起反馈，并确保手机三张牌始终横向展示。
+
+### Phases
+
+- [in_progress] Phase 16: 将根路径切换为抽牌桌并加入响应式 Header menu
+- [in_progress] Phase 17: 强化牌背 hover 跃起与三张牌横向布局
+- [pending] Phase 18: 构建、窄屏验证并发布
+
+### Initial findings
+
+- `frontend/src/main.tsx` 的 `/` 仍指向 `HomePage`；`DrawPage` 顶部保留了返回首页链接。
+- `AppShell` 只有背景和 `Outlet`，没有全局品牌标识或导航菜单。
+- `.drawn-card-grid` 使用可换行 flex，`.drawn-card` 为 `w-full`，导致窄屏三张牌会纵向堆叠。
+- 牌背当前 hover 仅上移约 15px，需增加跃起距离、缩放和阴影来形成明显的跳牌反馈。

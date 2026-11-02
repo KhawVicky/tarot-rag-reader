@@ -17,6 +17,50 @@
 }
 
 @layer components {
+  .site-header-shell {
+    @apply sticky top-0 z-50 border-b border-oracleGold/15 bg-[#090713]/80 backdrop-blur-xl;
+  }
+
+  .site-header {
+    @apply mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8;
+  }
+
+  .site-logo {
+    @apply inline-flex items-center gap-3 text-paleGold transition hover:text-white;
+  }
+
+  .site-logo-mark {
+    @apply grid h-9 w-9 place-items-center rounded-full border border-oracleGold/60 bg-oracleGold/10 text-oracleGold shadow-[0_0_24px_rgba(217,183,95,.16)];
+  }
+
+  .site-logo-copy {
+    @apply flex flex-col leading-none;
+  }
+
+  .site-logo-copy strong {
+    @apply font-display text-lg tracking-[0.04em];
+  }
+
+  .site-logo-copy small {
+    @apply mt-1 text-[9px] uppercase tracking-[0.3em] text-oracleGold;
+  }
+
+  .site-nav {
+    @apply flex items-center gap-2;
+  }
+
+  .site-nav-link {
+    @apply rounded-full px-4 py-2 text-sm text-[#bdb292] transition hover:bg-oracleGold/10 hover:text-paleGold;
+  }
+
+  .site-nav-link-active {
+    @apply bg-oracleGold/10 text-paleGold;
+  }
+
+  .site-menu-button {
+    @apply hidden h-10 w-10 items-center justify-center rounded-full border border-oracleGold/35 bg-oracleGold/10 text-paleGold transition hover:bg-oracleGold/20;
+  }
+
   .panel {
     @apply rounded-lg border border-oracleGold/25 bg-black/35 p-5 shadow-tarot backdrop-blur-md;
   }
@@ -153,11 +197,23 @@
   }
 
   .drawn-card-grid {
-    @apply flex w-full flex-row flex-wrap items-start justify-center gap-5;
+    @apply grid w-full items-start justify-center gap-3;
+  }
+
+  .drawn-card-grid-1 {
+    grid-template-columns: minmax(0, 232px);
+  }
+
+  .drawn-card-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .drawn-card {
-    @apply w-full max-w-[232px] rounded-md p-0 text-center;
+    @apply min-w-0 w-full max-w-none rounded-md p-0 text-center;
+  }
+
+  .drawn-card-grid-3 .drawn-card-empty {
+    min-height: 0;
   }
 
   .drawn-card-empty {
@@ -294,6 +350,8 @@
     transform: translateY(var(--fan-lift, 0px)) rotate(var(--fan-rotation, 0deg));
     z-index: var(--fan-index);
     touch-action: manipulation;
+    will-change: transform;
+    transition: transform 420ms cubic-bezier(.16, 1, .3, 1), opacity 300ms ease, filter 300ms ease;
   }
 
   .deck-card-visual {
@@ -304,21 +362,23 @@
   }
 
   .deck-card:hover {
-    transform: translateY(calc(var(--fan-lift, 0px) - 15px)) rotate(var(--fan-rotation, 0deg)) scale(1.08);
+    transform: translateY(calc(var(--fan-lift, 0px) - 30px)) rotate(var(--fan-rotation, 0deg)) scale(1.13);
   }
 
   .deck-card:focus-visible {
     outline: 2px solid theme("colors.oracleGold");
     outline-offset: 3px;
-    transform: translateY(calc(var(--fan-lift, 0px) - 15px)) rotate(var(--fan-rotation, 0deg)) scale(1.08);
+    transform: translateY(calc(var(--fan-lift, 0px) - 30px)) rotate(var(--fan-rotation, 0deg)) scale(1.13);
   }
 
   .deck-card:active {
-    transform: translateY(calc(var(--fan-lift, 0px) - 10px)) rotate(var(--fan-rotation, 0deg)) scale(1.04);
+    transform: translateY(calc(var(--fan-lift, 0px) - 20px)) rotate(var(--fan-rotation, 0deg)) scale(1.08);
   }
 
   .deck-card:hover .deck-card-visual {
     @apply border-oracleGold bg-[#2a1642] text-paleGold;
+    transform: translateY(-3px);
+    box-shadow: 0 20px 34px rgba(0, 0, 0, .46), 0 0 24px rgba(217, 183, 95, .15);
   }
 
   .deck-fan-complete {
@@ -347,6 +407,16 @@
   @media (min-width: 1024px) {
     .draw-spread-list {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 640px) {
+    .drawn-card-grid {
+      gap: 1.25rem;
+    }
+
+    .drawn-card-grid-3 {
+      grid-template-columns: repeat(3, minmax(120px, 232px));
     }
   }
 
@@ -421,6 +491,47 @@
 @media (hover: none) {
   .deck-card:hover {
     transform: translateY(var(--fan-lift, 0px)) rotate(var(--fan-rotation, 0deg));
+  }
+
+  .deck-card:hover .deck-card-visual {
+    transform: none;
+    box-shadow: 0 7px 15px rgba(0, 0, 0, .24);
+  }
+}
+
+@media (max-width: 639px) {
+  .site-menu-button {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    @apply absolute left-4 right-4 top-[calc(100%+0.5rem)] hidden flex-col items-stretch gap-1 rounded-xl border border-oracleGold/25 bg-[#0d0817]/95 p-2 shadow-[0_18px_38px_rgba(0,0,0,.45)];
+  }
+
+  .site-nav-open {
+    display: flex;
+  }
+
+  .site-nav-link {
+    @apply rounded-lg px-4 py-3;
+  }
+
+  .drawn-card-grid-3 {
+    gap: .5rem;
+  }
+
+  .drawn-card-grid-3 .classic-card-image-label {
+    inset-inline: .2rem;
+    bottom: .2rem;
+    padding: .15rem .2rem;
+  }
+
+  .drawn-card-grid-3 .classic-card-image-label span:first-child {
+    font-size: .68rem;
+  }
+
+  .drawn-card-grid-3 .classic-card-image-label span:last-child {
+    font-size: .48rem;
   }
 }
 

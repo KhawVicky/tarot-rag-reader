@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Loader2, RefreshCw } from "lucide-react";
+import { ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -152,10 +152,6 @@ export default function DrawPage() {
     <section className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Link className="mb-5 inline-flex items-center gap-2 text-sm text-oracleGold transition hover:text-paleGold" to="/">
-            <ArrowLeft size={16} />
-            返回首页
-          </Link>
           <p className="section-kicker">Draw</p>
           <h1 className="font-display text-4xl text-paleGold sm:text-5xl">在牌桌上抽牌</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#bdb292]">先选择牌阵，再从完整牌堆中抽牌。牌面会按抽取顺序从左到右展开，方便看清每一张。</p>
@@ -205,7 +201,7 @@ export default function DrawPage() {
             </button>
           </div>
 
-          <div className="drawn-card-grid">
+          <div className={`drawn-card-grid drawn-card-grid-${cards.length}`}>
             {cards.map((card, index) => {
               const details = cardDetailsByName.get(card.card_name);
               return (

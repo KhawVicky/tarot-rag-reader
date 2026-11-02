@@ -31,3 +31,10 @@
 - `backend/app/llm/gemini_client.py` creates `genai.Client` without `HttpOptions.timeout` and uses the model's default thinking level, which can make a mobile request feel stalled.
 - `backend/app/main.py` has no application-level cap on simultaneous reading calls; a small semaphore with a clear 429 response can protect the single Render Free instance and shared Gemini quota.
 - Official Gemini guidance documents client timeouts through `HttpOptions` and allows `thinking_level="low"` for Gemini 3.8 Flash; the exact quota remains project-specific in AI Studio.
+
+## Entry, header, and responsive spread findings (2026-11-02)
+
+- The root route still renders the old marketing-style `HomePage`; routing `/` directly to `DrawPage` removes the extra step without removing the `/reading` manual-entry route.
+- `AppShell` is the correct shared location for a logo and menu because it wraps every route, including `/draw`, `/reading`, and `/result`.
+- A count-specific CSS grid is safer than flex wrapping for drawn cards: one-card spreads can stay centered, while three-card spreads can use `repeat(3, minmax(0, 1fr))` even on narrow screens.
+- The current card fan already has responsive touch handling; the desktop hover can be made more expressive independently while the `@media (hover: none)` rule keeps mobile from applying a sticky hover state.
