@@ -107,9 +107,9 @@
 
 ### Phases
 
-- [in_progress] Phase 16: 将根路径切换为抽牌桌并加入响应式 Header menu
-- [in_progress] Phase 17: 强化牌背 hover 跃起与三张牌横向布局
-- [pending] Phase 18: 构建、窄屏验证并发布
+- [complete] Phase 16: 将根路径切换为抽牌桌并加入响应式 Header menu
+- [complete] Phase 17: 强化牌背 hover 跃起与三张牌横向布局
+- [complete] Phase 18: 构建、窄屏规则验证并发布
 
 ### Initial findings
 
@@ -117,3 +117,12 @@
 - `AppShell` 只有背景和 `Outlet`，没有全局品牌标识或导航菜单。
 - `.drawn-card-grid` 使用可换行 flex，`.drawn-card` 为 `w-full`，导致窄屏三张牌会纵向堆叠。
 - 牌背当前 hover 仅上移约 15px，需增加跃起距离、缩放和阴影来形成明显的跳牌反馈。
+
+### Implementation and verification
+
+- 根路径 `/` 已直接渲染 `DrawPage`；旧 `HomePage` 组件保留但不再作为产品入口，手动填写仍从 `/reading` 进入。
+- `AppShell` 增加 Tarot RAG logo、桌面导航和手机端折叠菜单；抽牌桌移除“返回首页”入口，避免重复跳转。
+- 抽取结果改为按牌数使用 CSS Grid，三张牌固定 `repeat(3, minmax(0, 1fr))`；手机端缩小间距和牌面标签，但保持从左到右排列。
+- 牌背 hover/focus/active 增加更明显的上移、缩放和阴影，触摸设备通过 `@media (hover: none)` 避免残留 hover 状态。
+- `npm run build` 通过；线上根路径刷新后确认显示 Header、logo 和“在牌桌上抽牌”，线上三张牌状态计算为三列 grid（约 232px × 3）。
+- 提交 `58f552e` 已推送至 GitHub，Render 线上页面已刷新验证。

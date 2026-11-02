@@ -38,3 +38,7 @@
 - `AppShell` is the correct shared location for a logo and menu because it wraps every route, including `/draw`, `/reading`, and `/result`.
 - A count-specific CSS grid is safer than flex wrapping for drawn cards: one-card spreads can stay centered, while three-card spreads can use `repeat(3, minmax(0, 1fr))` even on narrow screens.
 - The current card fan already has responsive touch handling; the desktop hover can be made more expressive independently while the `@media (hover: none)` rule keeps mobile from applying a sticky hover state.
+- The root route now renders `DrawPage` directly, while `/reading` remains the manual-entry route; the old `HomePage` component is no longer an entry point.
+- `AppShell` now provides the shared Tarot RAG logo/header and a responsive menu, so the brand/navigation stays consistent across draw, manual-entry, and result pages.
+- Drawn-card layout uses count-specific CSS Grid: three-card spreads remain three columns on narrow screens, with reduced gaps and label sizes instead of wrapping into a vertical stack.
+- Production verification after refresh confirmed the new header and draw-table entry; the three-card grid computed as `display: grid` with three equal columns. Build passed and commit `58f552e` is pushed.
