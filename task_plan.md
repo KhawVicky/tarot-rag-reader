@@ -168,11 +168,18 @@
 
 ### Phases
 
-- [in_progress] Phase 22: 增加触屏指针移动识别与当前牌状态
-- [pending] Phase 23: 添加移动端滑牌视觉反馈并完成浏览器/构建验证
+- [complete] Phase 22: 增加触屏指针移动识别与当前牌状态
+- [complete] Phase 23: 添加移动端滑牌视觉反馈并完成浏览器/构建验证
 
 ### Initial findings
 
 - `.deck-card` 目前只有 desktop `:hover` 和按下态；`@media (hover: none)` 会主动重置 hover，因此触屏滑过时没有任何牌的跳起状态。
 - 牌堆按钮没有 pointer move/down/up 处理，无法知道手指当前滑过哪一张牌。
 - 需要把触屏事件放在 `.deck-fan` 容器上，以 `elementFromPoint` 找到当前 `data-deck-index`，避免给 78 张牌各自添加重复手势逻辑。
+
+### Implementation and verification
+
+- `.deck-fan` 现在追踪 touch pointer 的 down/move/up/cancel/leave；手指经过哪张牌，就给对应按钮添加 `deck-card-touch-active`。
+- 触屏激活牌复用跳牌视觉：上移 30px、放大 1.13 倍、提高层级并增强金色阴影；松手或离开牌堆后清除状态。
+- 保留按钮 click、鼠标 hover 和键盘 focus；`touch-action: pan-y` 让横向滑牌反馈可用，同时不牺牲页面纵向滚动。
+- `npm run build` 通过；生产静态站已加载新资源 `index-BwO1NlMN.css` / `index-DoUvWFNM.js`，线上牌堆按钮包含 `data-deck-index`。
