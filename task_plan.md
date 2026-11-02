@@ -79,9 +79,9 @@
 
 ### Phases
 
-- [in_progress] Phase 13: 增加洗牌动画、重新洗牌状态和触摸/键盘反馈
-- [in_progress] Phase 14: 为解读请求增加超时、低延迟生成配置和并发保护
-- [pending] Phase 15: 本地构建、移动端浏览器验证并发布线上版本
+- [complete] Phase 13: 增加洗牌动画、重新洗牌状态和触摸/键盘反馈
+- [complete] Phase 14: 为解读请求增加超时、低延迟生成配置和并发保护
+- [complete] Phase 15: 本地构建、移动端浏览器验证并发布线上版本
 
 ### Initial findings
 
@@ -89,3 +89,12 @@
 - 牌背只有 desktop `:hover` 上移效果，触摸设备没有等价的 `:active` / focus 反馈。
 - 前端 `fetch` 没有 `AbortController` 超时；后端 Gemini SDK 客户端也没有显式请求超时。
 - 解读路由是同步 FastAPI handler，当前没有并发上限；多人同时解读时会共享同一个 Gemini 项目配额。
+
+### Implementation and verification
+
+- 洗牌期间显示动态牌背牌堆，重新洗牌按钮在请求期间变为“洗牌中”；牌堆加载后按顺序入场。
+- 牌背增加顺滑上移、键盘 focus 和触摸 active 反馈，并支持 `prefers-reduced-motion`。
+- Gemini 请求设置 45 秒 SDK 超时、低思考级别和最多 2 个并发解读；超出并发返回 429，避免无限占用单实例。
+- 前端为目录请求设置 75 秒超时，为解读设置 90 秒可取消超时，并显示明确的生成中/网络错误提示。
+- 前端构建、Python 编译、6 个不依赖 TestClient 的后端测试通过；既有 Windows Python 3.13 TestClient CORS 测试仍会卡住。
+- 提交 `7d9b5d7` 已部署到 Render；线上三张牌测试成功进入 `/result`，生产页面确认加载 `deck-card-arrive` 动画和触摸操作样式。

@@ -57,3 +57,8 @@
 
 - 开始处理移动端体验反馈：需要可见洗牌动画、可重复重新洗牌、顺滑牌背 hover/触摸反馈，以及解读请求不再无限等待。
 - 初步确认牌桌已有重新洗牌逻辑，但加载状态只有静态提示；前端请求没有超时，后端 Gemini 调用没有显式超时或并发保护。
+- 增加动态洗牌牌堆画面、重新洗牌中的按钮状态、牌堆入场动画，以及 hover / focus / touch 的顺滑上移效果；线上 DOM/CSS 已确认加载 `deck-card-arrive` 与 `touch-action: manipulation`。
+- 增加前端请求取消超时：目录请求 75 秒，解读请求 90 秒；加入网络中断、429、503 和超时的用户可读提示，解读中显示明确状态。
+- 增加后端 Gemini 45 秒请求超时、Gemini 3.8 Flash 低思考级别，以及单实例最多 2 个并发解读；忙时返回 429 而不是让请求无限排队。
+- `npm run build`、Python 编译和 6 个不依赖 TestClient 的后端测试通过；`test_deck.py` 的 CORS TestClient 用例仍复现既有 Windows Python 3.13 asyncio 卡住问题。
+- 提交 `7d9b5d7` 已推送并上线 Render；线上真实三张牌提交成功进入 `/result`，移动端等待链路已完成验证。
