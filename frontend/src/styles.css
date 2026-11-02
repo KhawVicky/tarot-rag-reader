@@ -167,32 +167,37 @@
     @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-oracleGold/45 bg-oracleGold/10 px-3 py-2 text-xs text-paleGold transition hover:bg-oracleGold/20 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  .shuffle-stage {
-    @apply relative flex min-h-56 flex-col items-center justify-end overflow-hidden rounded-md border border-oracleGold/20 bg-[radial-gradient(ellipse_at_50%_90%,rgba(112,67,148,.3),transparent_66%),rgba(0,0,0,.22)] px-4 pb-5 pt-7;
+  .shuffle-overlay {
+    @apply fixed inset-0 z-[70] flex items-center justify-center bg-[#080612]/80 px-5 backdrop-blur-sm;
+    background-image: radial-gradient(circle at 50% 42%, rgba(112, 67, 148, .32), transparent 34%), linear-gradient(135deg, rgba(9, 7, 19, .92), rgba(22, 13, 37, .84));
   }
 
-  .shuffle-stage-cards {
-    @apply relative h-40 w-full max-w-2xl;
+  .shuffle-overlay-content {
+    @apply relative flex w-full max-w-sm flex-col items-center gap-5 rounded-2xl border border-oracleGold/35 bg-[#100a1c]/85 px-6 py-7 shadow-[0_24px_80px_rgba(0,0,0,.5)];
   }
 
-  .shuffle-stage-card {
-    @apply absolute bottom-2 left-1/2 flex aspect-[2/3] w-12 -translate-x-1/2 items-center justify-center rounded-md border border-oracleGold/55 bg-[#211132] text-oracleGold shadow-[0_10px_20px_rgba(0,0,0,.3)];
+  .shuffle-overlay-cards {
+    @apply relative h-48 w-full max-w-xs;
+  }
+
+  .shuffle-overlay-card {
+    @apply absolute left-1/2 top-1/2 flex aspect-[2/3] w-16 items-center justify-center rounded-md border border-oracleGold/55 bg-[#211132] text-oracleGold shadow-[0_10px_20px_rgba(0,0,0,.3)];
     background-image: radial-gradient(circle at 50% 50%, rgba(231, 202, 121, 0.18) 0 2px, transparent 2px), linear-gradient(135deg, #2a1642, #100918);
     background-size: 16px 16px, auto;
-    transform: translateX(-50%) rotate(var(--shuffle-angle, 0deg)) translateY(8px);
+    transform: translate(calc(-50% + var(--shuffle-offset, 0px)), calc(-50% + 8px)) rotate(var(--shuffle-angle, 0deg));
     animation: shuffle-card-motion 1.2s cubic-bezier(.22,.8,.28,1) var(--shuffle-delay, 0ms) infinite;
   }
 
-  .shuffle-stage-card::before {
+  .shuffle-overlay-card::before {
     @apply pointer-events-none absolute inset-1 rounded border border-oracleGold/25;
     content: "";
   }
 
-  .shuffle-stage-card > span {
+  .shuffle-overlay-card > span {
     @apply relative text-lg;
   }
 
-  .shuffle-stage-caption {
+  .shuffle-overlay-caption {
     @apply relative z-10 inline-flex items-center gap-2 rounded-full border border-oracleGold/30 bg-[#100a1c]/90 px-4 py-2 text-sm text-paleGold shadow-[0_8px_24px_rgba(0,0,0,.25)];
   }
 
@@ -200,11 +205,11 @@
     @apply grid w-full items-start justify-center gap-3;
   }
 
-  .drawn-card-grid-1 {
+  .drawn-card-grid-single {
     grid-template-columns: minmax(0, 232px);
   }
 
-  .drawn-card-grid-3 {
+  .drawn-card-grid-three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -212,7 +217,7 @@
     @apply min-w-0 w-full max-w-none rounded-md p-0 text-center;
   }
 
-  .drawn-card-grid-3 .drawn-card-empty {
+  .drawn-card-grid-three .drawn-card-empty {
     min-height: 0;
   }
 
@@ -415,7 +420,7 @@
       gap: 1.25rem;
     }
 
-    .drawn-card-grid-3 {
+    .drawn-card-grid-three {
       grid-template-columns: repeat(3, minmax(120px, 232px));
     }
   }
@@ -469,11 +474,11 @@
   0%,
   100% {
     opacity: 0.62;
-    transform: translateX(calc(-50% + var(--shuffle-offset, 0px))) rotate(var(--shuffle-angle, 0deg)) translateY(10px) scale(0.96);
+    transform: translate(calc(-50% + var(--shuffle-offset, 0px)), calc(-50% + 12px)) rotate(var(--shuffle-angle, 0deg)) scale(0.96);
   }
   50% {
     opacity: 1;
-    transform: translateX(calc(-50% + var(--shuffle-offset, 0px))) rotate(var(--shuffle-angle, 0deg)) translateY(-12px) scale(1.03);
+    transform: translate(calc(-50% + var(--shuffle-offset, 0px)), calc(-50% - 14px)) rotate(var(--shuffle-angle, 0deg)) scale(1.03);
   }
 }
 
@@ -516,27 +521,27 @@
     @apply rounded-lg px-4 py-3;
   }
 
-  .drawn-card-grid-3 {
+  .drawn-card-grid-three {
     gap: .5rem;
   }
 
-  .drawn-card-grid-3 .classic-card-image-label {
+  .drawn-card-grid-three .classic-card-image-label {
     inset-inline: .2rem;
     bottom: .2rem;
     padding: .15rem .2rem;
   }
 
-  .drawn-card-grid-3 .classic-card-image-label span:first-child {
+  .drawn-card-grid-three .classic-card-image-label span:first-child {
     font-size: .68rem;
   }
 
-  .drawn-card-grid-3 .classic-card-image-label span:last-child {
+  .drawn-card-grid-three .classic-card-image-label span:last-child {
     font-size: .48rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shuffle-stage-card,
+  .shuffle-overlay-card,
   .deck-fan-ready .deck-card {
     animation: none;
   }

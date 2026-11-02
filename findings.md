@@ -42,3 +42,10 @@
 - `AppShell` now provides the shared Tarot RAG logo/header and a responsive menu, so the brand/navigation stays consistent across draw, manual-entry, and result pages.
 - Drawn-card layout uses count-specific CSS Grid: three-card spreads remain three columns on narrow screens, with reduced gaps and label sizes instead of wrapping into a vertical stack.
 - Production verification after refresh confirmed the new header and draw-table entry; the three-card grid computed as `display: grid` with three equal columns. Build passed and commit `58f552e` is pushed.
+
+## Drawn card visibility and shuffle overlay findings (2026-11-02)
+
+- Production reproduction after clicking the first deck card showed `.classic-card` and the card name in the DOM, but `.drawn-card-grid` computed `grid-template-columns: 1.66957px`; the face was only about `1.67px × 2.50px`.
+- The direct cause is the dynamic JSX class `drawn-card-grid-${cards.length}`. The production Tailwind build did not retain the custom `.drawn-card-grid-1` rule, so the one-card grid fell back to an auto-sized implicit column.
+- The fix should use literal, statically discoverable classes for the one-card and three-card variants, then verify the compiled CSS contains both grid-template rules.
+- The existing shuffle stage is inside the table and ends as soon as the deck request resolves. A fixed, translucent overlay with a minimum 2.4-second animation gives the user a visible central shuffle moment for both initial load and re-shuffle.

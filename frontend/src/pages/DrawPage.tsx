@@ -7,6 +7,12 @@ import { createReading, fetchCards, fetchDeck, fetchSpreads } from "../api";
 import type { CardCatalogItem, DrawnCard, Spread, SpreadType } from "../types";
 
 const defaultCard = (position = "核心讯息"): DrawnCard => ({ card_name: "", orientation: "upright", position });
+const SHUFFLE_MIN_DURATION_MS = 2400;
+
+function waitForMinimumShuffle(startedAt: number) {
+  const remaining = Math.max(0, SHUFFLE_MIN_DURATION_MS - (performance.now() - startedAt));
+  return remaining > 0 ? new Promise<void>((resolve) => window.setTimeout(resolve, remaining)) : Promise.resolve();
+}
 
 function blankCards(spread?: Spread) {
   const positions = spread?.positions ?? ["核心讯息"];
@@ -55,10 +61,12 @@ export default function DrawPage() {
 
   useEffect(() => {
     let disposed = false;
+    const shuffleStartedAt = performance.now();
     setShuffleRun(1);
 
     Promise.all([fetchSpreads(), fetchCards(), fetchDeck()])
-      .then(([spreadData, cardData, deckData]) => {
+      .then(async ([spreadData, cardData, deckData]) => {
+        await waitForMinimumShuffle(shuffleStartedAt);
         if (disposed) return;
         const initialSpread = spreadData.find((spread) => spread.id === "single") ?? spreadData[0];
         setSpreads(spreadData);
@@ -87,8 +95,11 @@ export default function DrawPage() {
     setDeckLoading(true);
     setShuffleRun((current) => current + 1);
     setError("");
+    const shuffleStartedAt = performance.now();
     try {
-      setDeck(await fetchDeck());
+      const nextDeck = await fetchDeck();
+      await waitForMinimumShuffle(shuffleStartedAt);
+      setDeck(nextDeck);
     } catch (err) {
       setError(err instanceof Error ? err.message : "洗牌失败");
     } finally {
@@ -201,7 +212,7 @@ export default function DrawPage() {
             </button>
           </div>
 
-          <div className={`drawn-card-grid drawn-card-grid-${cards.length}`}>
+          <div className={`drawn-card-grid ${cards.length === 1 ? "drawn-card-grid-single" : "drawn-card-grid-three"}`}>
             {cards.map((card, index) => {
               const details = cardDetailsByName.get(card.card_name);
               return (
@@ -226,17 +237,19 @@ export default function DrawPage() {
           </div>
 
           {deckLoading ? (
-            <div aria-busy="true" aria-live="polite" className="shuffle-stage" key={shuffleRun} role="status">
-              <div aria-hidden="true" className="shuffle-stage-cards">
-                {Array.from({ length: 15 }, (_, index) => (
-                  <span className="shuffle-stage-card" key={index} style={shuffleCardStyle(index, 15)}>
-                    <span>✦</span>
-                  </span>
-                ))}
-              </div>
-              <div className="shuffle-stage-caption">
-                <Loader2 className="animate-spin" size={18} />
-                <span>{shuffleRun > 1 ? "正在重新洗牌…" : "正在洗牌…"}</span>
+            <div aria-busy="true" aria-live="polite" className="shuffle-overlay" key={shuffleRun} role="status">
+              <div className="shuffle-overlay-content">
+                <div aria-hidden="true" className="shuffle-overlay-cards">
+                  {Array.from({ length: 13 }, (_, index) => (
+                    <span className="shuffle-overlay-card" key={index} style={shuffleCardStyle(index, 13)}>
+                      <span>✦</span>
+                    </span>
+                  ))}
+                </div>
+                <div className="shuffle-overlay-caption">
+                  <Loader2 className="animate-spin" size={18} />
+                  <span>{shuffleRun > 1 ? "正在重新洗牌…" : "正在洗牌…"}</span>
+                </div>
               </div>
             </div>
           ) : (

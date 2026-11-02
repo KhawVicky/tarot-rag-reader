@@ -126,3 +126,27 @@
 - 牌背 hover/focus/active 增加更明显的上移、缩放和阴影，触摸设备通过 `@media (hover: none)` 避免残留 hover 状态。
 - `npm run build` 通过；线上根路径刷新后确认显示 Header、logo 和“在牌桌上抽牌”，线上三张牌状态计算为三列 grid（约 232px × 3）。
 - 提交 `58f552e` 已推送至 GitHub，Render 线上页面已刷新验证。
+
+## 抽牌后牌面与洗牌遮罩修复（2026-11-02）
+
+### Goal
+
+修复抽牌后牌面缩成不可见细线的问题，并把初始洗牌/重新洗牌改成中央半透明遮罩动画，保持约 2–3 秒的可感知过程。
+
+### Phases
+
+- [in_progress] Phase 19: 修复生产环境动态网格类被清除导致的牌面尺寸为零
+- [in_progress] Phase 20: 增加 2.4 秒中央洗牌遮罩与动画
+- [pending] Phase 21: 构建、线上抽牌和重新洗牌验证并发布
+
+### Initial findings
+
+- 线上抽取第 1 张牌后，DOM 中存在 `.classic-card` 和牌名，但 `.drawn-card-grid` 的计算列为 `1.66957px`，牌面尺寸约 `1.67px × 2.50px`。
+- JSX 使用 `drawn-card-grid-${cards.length}` 动态类名，生产构建未保留 `.drawn-card-grid-1` 规则；这是牌面“不会出现”的直接原因。
+- 现有洗牌动画嵌在牌桌内容区底部，数据请求很快时一闪而过，缺少用户要求的中央半透明遮罩和稳定的 2–3 秒节奏。
+
+### Errors encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| 已打开的 Chrome 抽牌 tab 在复现时出现 CDP focus emulation timeout | 1 | 不重复操作原 tab，改用同一 Chrome 中的新测试 tab，成功复现并读取计算样式。 |
