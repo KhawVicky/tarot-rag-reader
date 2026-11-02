@@ -1,5 +1,5 @@
 import { ArrowRight, Loader2, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import TarotCardFace from "../components/TarotCardFace";
@@ -58,6 +58,8 @@ export default function DrawPage() {
   const [shuffleRun, setShuffleRun] = useState(0);
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
+  const [touchActiveIndex, setTouchActiveIndex] = useState<number | null>(null);
+  const touchPointerId = useRef<number | null>(null);
 
   useEffect(() => {
     let disposed = false;
@@ -136,6 +138,30 @@ export default function DrawPage() {
           : item,
       ),
     );
+  }
+
+  function getDeckIndexAtPoint(clientX: number, clientY: number) {
+    const hit = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("[data-deck-index]");
+    const index = hit?.dataset.deckIndex;
+    return index === undefined ? null : Number(index);
+  }
+
+  function handleDeckPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "mouse" || isComplete) return;
+    touchPointerId.current = event.pointerId;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setTouchActiveIndex(getDeckIndexAtPoint(event.clientX, event.clientY));
+  }
+
+  function handleDeckPointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (touchPointerId.current !== event.pointerId) return;
+    const nextIndex = getDeckIndexAtPoint(event.clientX, event.clientY);
+    setTouchActiveIndex((current) => (current === nextIndex ? current : nextIndex));
+  }
+
+  function clearDeckTouch() {
+    touchPointerId.current = null;
+    setTouchActiveIndex(null);
   }
 
   async function submitReading(event: FormEvent) {
@@ -253,12 +279,21 @@ export default function DrawPage() {
               </div>
             </div>
           ) : (
-            <div className={`deck-fan deck-fan-ready ${isComplete ? "deck-fan-complete" : ""}`} aria-label="可抽取的塔罗牌">
+            <div
+              aria-label="可抽取的塔罗牌"
+              className={`deck-fan deck-fan-ready ${isComplete ? "deck-fan-complete" : ""}`}
+              onPointerCancel={clearDeckTouch}
+              onPointerDown={handleDeckPointerDown}
+              onPointerLeave={clearDeckTouch}
+              onPointerMove={handleDeckPointerMove}
+              onPointerUp={clearDeckTouch}
+            >
               {deck.map((card, index) => (
                 <button
                   aria-label={`抽取第 ${index + 1} 张牌`}
-                  className="deck-card"
+                  className={`deck-card ${touchActiveIndex === index ? "deck-card-touch-active" : ""}`}
                   data-card-name={card.card_name}
+                  data-deck-index={index}
                   disabled={isComplete}
                   key={card.card_name}
                   onClick={() => drawCard(card)}

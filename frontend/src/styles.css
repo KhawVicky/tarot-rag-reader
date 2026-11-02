@@ -346,6 +346,7 @@
   .deck-fan {
     @apply flex min-h-44 w-full items-end justify-center overflow-hidden rounded-md border border-oracleGold/20 bg-[radial-gradient(ellipse_at_50%_100%,rgba(112,67,148,.22),transparent_64%),rgba(0,0,0,.18)] px-10 pb-4 pt-6;
     isolation: isolate;
+    touch-action: pan-y;
   }
 
   .deck-card {
@@ -380,7 +381,18 @@
     transform: translateY(calc(var(--fan-lift, 0px) - 20px)) rotate(var(--fan-rotation, 0deg)) scale(1.08);
   }
 
+  .deck-card-touch-active {
+    @apply z-[220];
+    transform: translateY(calc(var(--fan-lift, 0px) - 30px)) rotate(var(--fan-rotation, 0deg)) scale(1.13);
+  }
+
   .deck-card:hover .deck-card-visual {
+    @apply border-oracleGold bg-[#2a1642] text-paleGold;
+    transform: translateY(-3px);
+    box-shadow: 0 20px 34px rgba(0, 0, 0, .46), 0 0 24px rgba(217, 183, 95, .15);
+  }
+
+  .deck-card-touch-active .deck-card-visual {
     @apply border-oracleGold bg-[#2a1642] text-paleGold;
     transform: translateY(-3px);
     box-shadow: 0 20px 34px rgba(0, 0, 0, .46), 0 0 24px rgba(217, 183, 95, .15);

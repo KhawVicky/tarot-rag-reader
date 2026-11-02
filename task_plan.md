@@ -159,3 +159,20 @@
 - 洗牌改为固定屏幕中央的半透明 `fixed` overlay，中央显示扇开的牌背动画；初始洗牌和重新洗牌都至少保持 2.4 秒。
 - `npm run build` 通过，产物包含静态网格和 overlay 规则；Render `95aa4de` 已部署为 Live。
 - 线上验证通过：初始洗牌遮罩出现并结束；抽牌显示经典牌面；重新洗牌在 1.4 秒时仍显示，约 2.7 秒后结束并恢复 78 张牌。
+
+## 触屏滑牌反馈（2026-11-02）
+
+### Goal
+
+让触屏用户手指滑过牌堆时，当前牌能像桌面 hover 一样上移、放大并高亮，松手后恢复；保留点击抽牌和键盘操作。
+
+### Phases
+
+- [in_progress] Phase 22: 增加触屏指针移动识别与当前牌状态
+- [pending] Phase 23: 添加移动端滑牌视觉反馈并完成浏览器/构建验证
+
+### Initial findings
+
+- `.deck-card` 目前只有 desktop `:hover` 和按下态；`@media (hover: none)` 会主动重置 hover，因此触屏滑过时没有任何牌的跳起状态。
+- 牌堆按钮没有 pointer move/down/up 处理，无法知道手指当前滑过哪一张牌。
+- 需要把触屏事件放在 `.deck-fan` 容器上，以 `elementFromPoint` 找到当前 `data-deck-index`，避免给 78 张牌各自添加重复手势逻辑。

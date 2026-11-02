@@ -52,3 +52,8 @@
 - After pushing commit `95aa4de`, the Render static site still served the previous asset hash during the first ~25 seconds of polling; deployment completion remains pending before final production verification.
 - Render later completed commit `95aa4de` as Live. The updated production CSS restored the one-card grid to `231.99px × 347.99px`, and the central overlay was present during initial load and re-shuffle.
 - Re-shuffle verification showed the overlay still present at 1.4 seconds and gone after roughly 2.7 seconds, with all 78 deck cards restored.
+
+## Touch fan interaction findings (2026-11-02)
+
+- Touch devices currently reset `.deck-card:hover` inside `@media (hover: none)`, and the deck has no pointer move tracking, so sliding a finger across the fan cannot raise/highlight the card under the touch point.
+- A container-level pointer gesture is the smallest fix: track a touch pointer while it is down, use `elementFromPoint` to resolve the current `[data-deck-index]`, and apply a single active-touch class to that card.
