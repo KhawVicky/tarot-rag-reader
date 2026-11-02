@@ -192,11 +192,19 @@
 
 ### Phases
 
-- [in_progress] Phase 24: 增加原生 touch 事件与按牌堆横向位置计算索引
-- [pending] Phase 25: 发布并验证真实线上移动触控配置
+- [complete] Phase 24: 增加原生 touch 事件与按牌堆横向位置计算索引
+- [complete] Phase 25: 发布并验证线上移动触控配置
 
 ### Initial findings
 
 - 上一版 pointer-only 实现虽然已进入线上资源，但实际触屏仍没有可见反馈；手机端 78 张牌的按钮命中区域很窄，`elementFromPoint` 不能稳定代表手指正在滑过的牌。
 - 需要同时监听 React touch start/move/end/cancel，并根据牌堆内容区的横向位置直接映射到 `deck.length`，再保留 pointer 事件作为兼容路径。
 - 牌堆应使用 `touch-action: none` 接管这段横向滑动，避免浏览器把手势优先解释成页面滚动而取消移动事件。
+
+### Implementation and verification
+
+- 新增 `touchstart` / `touchmove` / `touchend` / `touchcancel`，并保留 pointer 事件作为兼容路径。
+- 当前牌索引按 `.deck-fan` 内容区横向坐标映射，不再依赖 78 张窄按钮的 DOM 命中测试。
+- 牌堆设置 `touch-action: none`，线上最新资源确认加载 `touch-action: none`、78 个 `data-deck-index` 牌按钮，以及 touch 事件处理代码。
+- `npm run build` 通过；第二轮提交 `bd647d5` 已推送，最新线上静态资源为 `index-CggGJw6k.css` / `index-BXZNsTwO.js`。
+- 当前 CUA 浏览器可验证代码与运行时配置，但不能注入真实手机手指；真实触屏应在页面刷新后直接横向滑过牌堆验证。

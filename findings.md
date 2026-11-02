@@ -64,3 +64,5 @@
 - User feedback confirms the pointer-only implementation still has no visible effect on a real touch device.
 - With 78 cards compressed into a mobile fan, resolving the active card only through `elementFromPoint` is too dependent on tiny button hitboxes and browser touch hit testing.
 - The robust path is to map the touch `clientX` to the fan's padded content range, use native touch handlers as the primary path, and set `touch-action: none` for the interactive fan.
+- Second pass is live: production loads `index-CggGJw6k.css` / `index-BXZNsTwO.js`, computes `touch-action: none` on `.deck-fan`, and renders 78 indexed deck buttons. The code now maps touch coordinates directly across the fan and also listens to native touch lifecycle events.
+- The browser automation surface can inspect the live touch configuration but cannot synthesize a physical finger gesture; final tactile confirmation must be made on the user's phone after refreshing the page.
