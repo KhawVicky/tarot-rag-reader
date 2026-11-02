@@ -58,3 +58,9 @@
 - Touch devices currently reset `.deck-card:hover` inside `@media (hover: none)`, and the deck has no pointer move tracking, so sliding a finger across the fan cannot raise/highlight the card under the touch point.
 - A container-level pointer gesture is the smallest fix: track a touch pointer while it is down, use `elementFromPoint` to resolve the current `[data-deck-index]`, and apply a single active-touch class to that card.
 - The production static site now serves the touch build (`index-BwO1NlMN.css` / `index-DoUvWFNM.js`); the live deck includes `data-deck-index` buttons and the generated CSS contains `.deck-card-touch-active` plus `touch-action: pan-y`.
+
+## Touch fan second-pass findings (2026-11-02)
+
+- User feedback confirms the pointer-only implementation still has no visible effect on a real touch device.
+- With 78 cards compressed into a mobile fan, resolving the active card only through `elementFromPoint` is too dependent on tiny button hitboxes and browser touch hit testing.
+- The robust path is to map the touch `clientX` to the fan's padded content range, use native touch handlers as the primary path, and set `touch-action: none` for the interactive fan.

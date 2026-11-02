@@ -183,3 +183,20 @@
 - 触屏激活牌复用跳牌视觉：上移 30px、放大 1.13 倍、提高层级并增强金色阴影；松手或离开牌堆后清除状态。
 - 保留按钮 click、鼠标 hover 和键盘 focus；`touch-action: pan-y` 让横向滑牌反馈可用，同时不牺牲页面纵向滚动。
 - `npm run build` 通过；生产静态站已加载新资源 `index-BwO1NlMN.css` / `index-DoUvWFNM.js`，线上牌堆按钮包含 `data-deck-index`。
+
+## 触屏滑牌第二轮修复（2026-11-02）
+
+### Goal
+
+让真实手机浏览器在手指横向滑过 78 张窄牌时，稳定计算当前牌并显示跳起效果，不依赖浏览器是否把触点命中到某个窄按钮。
+
+### Phases
+
+- [in_progress] Phase 24: 增加原生 touch 事件与按牌堆横向位置计算索引
+- [pending] Phase 25: 发布并验证真实线上移动触控配置
+
+### Initial findings
+
+- 上一版 pointer-only 实现虽然已进入线上资源，但实际触屏仍没有可见反馈；手机端 78 张牌的按钮命中区域很窄，`elementFromPoint` 不能稳定代表手指正在滑过的牌。
+- 需要同时监听 React touch start/move/end/cancel，并根据牌堆内容区的横向位置直接映射到 `deck.length`，再保留 pointer 事件作为兼容路径。
+- 牌堆应使用 `touch-action: none` 接管这段横向滑动，避免浏览器把手势优先解释成页面滚动而取消移动事件。

@@ -1,5 +1,5 @@
 import { ArrowRight, Loader2, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent, type TouchEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import TarotCardFace from "../components/TarotCardFace";
@@ -59,6 +59,7 @@ export default function DrawPage() {
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
   const [touchActiveIndex, setTouchActiveIndex] = useState<number | null>(null);
+  const deckFanRef = useRef<HTMLDivElement>(null);
   const touchPointerId = useRef<number | null>(null);
 
   useEffect(() => {
@@ -141,22 +142,53 @@ export default function DrawPage() {
   }
 
   function getDeckIndexAtPoint(clientX: number, clientY: number) {
+    const fan = deckFanRef.current;
+    if (fan && deck.length > 0) {
+      const rect = fan.getBoundingClientRect();
+      if (clientY >= rect.top && clientY <= rect.bottom) {
+        const styles = getComputedStyle(fan);
+        const left = rect.left + Number.parseFloat(styles.paddingLeft || "0");
+        const right = rect.right - Number.parseFloat(styles.paddingRight || "0");
+        const width = right - left;
+        if (width > 0) {
+          const ratio = Math.min(1, Math.max(0, (clientX - left) / width));
+          return Math.min(deck.length - 1, Math.floor(ratio * deck.length));
+        }
+      }
+    }
+
     const hit = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("[data-deck-index]");
     const index = hit?.dataset.deckIndex;
     return index === undefined ? null : Number(index);
+  }
+
+  function updateTouchActiveIndex(clientX: number, clientY: number) {
+    const nextIndex = getDeckIndexAtPoint(clientX, clientY);
+    setTouchActiveIndex((current) => (current === nextIndex ? current : nextIndex));
   }
 
   function handleDeckPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" || isComplete) return;
     touchPointerId.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
-    setTouchActiveIndex(getDeckIndexAtPoint(event.clientX, event.clientY));
+    updateTouchActiveIndex(event.clientX, event.clientY);
   }
 
   function handleDeckPointerMove(event: PointerEvent<HTMLDivElement>) {
     if (touchPointerId.current !== event.pointerId) return;
-    const nextIndex = getDeckIndexAtPoint(event.clientX, event.clientY);
-    setTouchActiveIndex((current) => (current === nextIndex ? current : nextIndex));
+    updateTouchActiveIndex(event.clientX, event.clientY);
+  }
+
+  function handleDeckTouchStart(event: TouchEvent<HTMLDivElement>) {
+    if (isComplete || event.touches.length === 0) return;
+    const touch = event.touches[0];
+    updateTouchActiveIndex(touch.clientX, touch.clientY);
+  }
+
+  function handleDeckTouchMove(event: TouchEvent<HTMLDivElement>) {
+    if (isComplete || event.touches.length === 0) return;
+    const touch = event.touches[0];
+    updateTouchActiveIndex(touch.clientX, touch.clientY);
   }
 
   function clearDeckTouch() {
@@ -282,11 +314,16 @@ export default function DrawPage() {
             <div
               aria-label="可抽取的塔罗牌"
               className={`deck-fan deck-fan-ready ${isComplete ? "deck-fan-complete" : ""}`}
+              onTouchCancel={clearDeckTouch}
+              onTouchEnd={clearDeckTouch}
+              onTouchMove={handleDeckTouchMove}
+              onTouchStart={handleDeckTouchStart}
               onPointerCancel={clearDeckTouch}
               onPointerDown={handleDeckPointerDown}
               onPointerLeave={clearDeckTouch}
               onPointerMove={handleDeckPointerMove}
               onPointerUp={clearDeckTouch}
+              ref={deckFanRef}
             >
               {deck.map((card, index) => (
                 <button
