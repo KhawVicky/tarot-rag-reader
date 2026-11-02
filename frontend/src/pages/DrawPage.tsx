@@ -25,6 +25,18 @@ function fanStyle(index: number, total: number): CSSProperties {
     "--fan-card-width": `${cardWidth}px`,
     "--fan-lift": `${Math.abs(distanceFromCenter) * 18}px`,
     "--fan-rotation": `${distanceFromCenter * 15}deg`,
+    "--fan-delay": `${index * 5}ms`,
+  } as CSSProperties;
+}
+
+function shuffleCardStyle(index: number, total: number): CSSProperties {
+  const center = (total - 1) / 2;
+  const distanceFromCenter = center === 0 ? 0 : (index - center) / center;
+
+  return {
+    "--shuffle-angle": `${distanceFromCenter * 22}deg`,
+    "--shuffle-offset": `${distanceFromCenter * 130}px`,
+    "--shuffle-delay": `${index * -70}ms`,
   } as CSSProperties;
 }
 
@@ -37,11 +49,13 @@ export default function DrawPage() {
   const [deck, setDeck] = useState<DrawnCard[]>([]);
   const [deckLoading, setDeckLoading] = useState(true);
   const [readingLoading, setReadingLoading] = useState(false);
+  const [shuffleRun, setShuffleRun] = useState(0);
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     let disposed = false;
+    setShuffleRun(1);
 
     Promise.all([fetchSpreads(), fetchCards(), fetchDeck()])
       .then(([spreadData, cardData, deckData]) => {
@@ -71,6 +85,7 @@ export default function DrawPage() {
 
   async function refreshDeck() {
     setDeckLoading(true);
+    setShuffleRun((current) => current + 1);
     setError("");
     try {
       setDeck(await fetchDeck());
@@ -184,9 +199,9 @@ export default function DrawPage() {
               <h2 className="font-display text-2xl text-paleGold">{selectedSpread?.name ?? "正在加载牌阵"}</h2>
               <p className="table-stage-hint">点击下方牌背，每次揭开一张牌。</p>
             </div>
-            <button className="shuffle-button" disabled={deckLoading} onClick={shuffle} type="button">
+            <button aria-busy={deckLoading} className="shuffle-button" disabled={deckLoading} onClick={shuffle} type="button">
               <RefreshCw className={deckLoading ? "animate-spin" : ""} size={15} />
-              重新洗牌
+              {deckLoading ? "洗牌中" : "重新洗牌"}
             </button>
           </div>
 
@@ -215,12 +230,21 @@ export default function DrawPage() {
           </div>
 
           {deckLoading ? (
-            <div className="deck-status">
-              <Loader2 className="animate-spin" size={18} />
-              正在洗牌…
+            <div aria-busy="true" aria-live="polite" className="shuffle-stage" key={shuffleRun} role="status">
+              <div aria-hidden="true" className="shuffle-stage-cards">
+                {Array.from({ length: 15 }, (_, index) => (
+                  <span className="shuffle-stage-card" key={index} style={shuffleCardStyle(index, 15)}>
+                    <span>✦</span>
+                  </span>
+                ))}
+              </div>
+              <div className="shuffle-stage-caption">
+                <Loader2 className="animate-spin" size={18} />
+                <span>{shuffleRun > 1 ? "正在重新洗牌…" : "正在洗牌…"}</span>
+              </div>
             </div>
           ) : (
-            <div className={`deck-fan ${isComplete ? "deck-fan-complete" : ""}`} aria-label="可抽取的塔罗牌">
+            <div className={`deck-fan deck-fan-ready ${isComplete ? "deck-fan-complete" : ""}`} aria-label="可抽取的塔罗牌">
               {deck.map((card, index) => (
                 <button
                   aria-label={`抽取第 ${index + 1} 张牌`}
@@ -262,6 +286,7 @@ export default function DrawPage() {
                 {readingLoading ? "生成中" : "开始解读"}
                 {!readingLoading ? <ArrowRight size={18} /> : null}
               </button>
+              {readingLoading ? <p className="reading-progress" role="status">正在整理牌面并生成综合解读，网络较慢时会自动结束等待。</p> : null}
             </form>
           ) : null}
         </section>

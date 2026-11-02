@@ -219,6 +219,7 @@ export default function ReadingPage() {
             {loading ? <Loader2 className="animate-spin" size={18} /> : null}
             {loading ? "生成中" : "开始解读"}
           </button>
+          {loading ? <p className="reading-progress" role="status">正在整理牌面并生成综合解读，网络较慢时会自动结束等待。</p> : null}
         </form>
       </div>
     </section>

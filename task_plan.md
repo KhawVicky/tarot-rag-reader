@@ -70,3 +70,22 @@
 | PowerShell empty pipe element | 1 | 仅检查计划文件的命令语法有误，改用直接存在性判断/继续创建计划。 |
 | `with_server.py` / Uvicorn did not expose local ports | 1 | 诊断显示 Windows Python 3.13 asyncio 在创建 socketpair 时阻塞；改用直接构建、纯数据快照和静态页面编译验证。 |
 | Full pytest/TestClient stalled | 1 | 已确认依赖 TestClient 的既有测试卡在同一环境层；改跑不依赖 TestClient 的 5 个测试，全部通过。 |
+
+## 移动端抽牌体验与解读稳定性（2026-11-02）
+
+### Goal
+
+让抽牌桌有明确的洗牌过程、可重复洗牌和顺滑的牌背交互，同时避免手机端解读请求无限等待。
+
+### Phases
+
+- [in_progress] Phase 13: 增加洗牌动画、重新洗牌状态和触摸/键盘反馈
+- [in_progress] Phase 14: 为解读请求增加超时、低延迟生成配置和并发保护
+- [pending] Phase 15: 本地构建、移动端浏览器验证并发布线上版本
+
+### Initial findings
+
+- `DrawPage` 当前只在 `deckLoading` 时显示静态文字和 spinner，点击重新洗牌没有独立的牌堆动画。
+- 牌背只有 desktop `:hover` 上移效果，触摸设备没有等价的 `:active` / focus 反馈。
+- 前端 `fetch` 没有 `AbortController` 超时；后端 Gemini SDK 客户端也没有显式请求超时。
+- 解读路由是同步 FastAPI handler，当前没有并发上限；多人同时解读时会共享同一个 Gemini 项目配额。

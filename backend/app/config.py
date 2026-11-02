@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     google_api_key: str = ""
     gemini_chat_model: str = "gemini-3.8-flash"
     gemini_fallback_chat_model: str = "gemini-3.1-flash-lite"
+    gemini_request_timeout_ms: int = 45000
+    reading_max_concurrent: int = 2
     gemini_embedding_model: str = "gemini-embedding-001"
     embedding_provider: str = "local"
     chroma_collection: str = "tarot_rag_reader"

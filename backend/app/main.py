@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from threading import BoundedSemaphore
 
 from app.config import get_settings
 from app.deck import create_shuffled_deck
@@ -12,6 +13,7 @@ from app.spreads import SPREADS, get_spread
 
 settings = get_settings()
 app = FastAPI(title="Tarot RAG Reader API")
+_reading_slots = BoundedSemaphore(max(settings.reading_max_concurrent, 1))
 
 
 def _configured_frontend_origins() -> list[str]:
@@ -77,6 +79,13 @@ def create_reading(payload: ReadingRequest) -> ReadingResponse:
             card.position = spread.positions[index]
         normalized_cards.append(card)
 
+    if not _reading_slots.acquire(blocking=False):
+        raise HTTPException(
+            status_code=429,
+            detail="当前解读请求较多，请稍等片刻再试。",
+            headers={"Retry-After": "15"},
+        )
+
     try:
         contexts = retrieve_contexts(payload.question, spread.name, normalized_cards)
         result = generate_reading(payload.question, spread.name, normalized_cards, contexts)
@@ -84,6 +93,8 @@ def create_reading(payload: ReadingRequest) -> ReadingResponse:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Reading generation failed: {exc}") from exc
+    finally:
+        _reading_slots.release()
 
     return ReadingResponse(
         question=payload.question,

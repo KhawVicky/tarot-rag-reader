@@ -37,6 +37,15 @@ def _is_transient_api_error(error: APIError) -> bool:
     }
 
 
+def _generate_content(client: genai.Client, model: str, contents: str, config: types.GenerateContentConfig):
+    try:
+        return client.models.generate_content(model=model, contents=contents, config=config)
+    except Exception as error:
+        if isinstance(error, TimeoutError) or "timeout" in error.__class__.__name__.lower():
+            raise RuntimeError("解读服务响应超时，请稍后再试。") from error
+        raise
+
+
 def generate_reading(
     question: str,
     spread_name: str,
@@ -48,7 +57,10 @@ def generate_reading(
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured. Please set it in .env before generating readings.")
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=settings.gemini_request_timeout_ms),
+    )
     card_lines = [
         f"- {card.position or '未指定位置'}：{card.card_name}（{'正位' if card.orientation == 'upright' else '逆位'}）"
         for card in cards
@@ -69,14 +81,10 @@ def generate_reading(
     generation_config = types.GenerateContentConfig(
         system_instruction=_load_system_prompt(),
         response_mime_type="application/json",
-        temperature=0.55,
+        thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
     )
     try:
-        response = client.models.generate_content(
-            model=settings.gemini_chat_model,
-            contents=user_prompt,
-            config=generation_config,
-        )
+        response = _generate_content(client, settings.gemini_chat_model, user_prompt, generation_config)
     except APIError as error:
         fallback_model = settings.gemini_fallback_chat_model
         if not fallback_model or fallback_model == settings.gemini_chat_model or not _is_transient_api_error(error):
@@ -87,11 +95,7 @@ def generate_reading(
             error.code,
             fallback_model,
         )
-        response = client.models.generate_content(
-            model=fallback_model,
-            contents=user_prompt,
-            config=generation_config,
-        )
+        response = _generate_content(client, fallback_model, user_prompt, generation_config)
     parsed = _parse_json_response(response.text or "{}")
     if not parsed.get("spread_synthesis"):
         legacy_analysis = parsed.get("single_card_analysis")

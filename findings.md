@@ -22,3 +22,12 @@
 - The app does not currently persist user readings server-side; the local vector index can be rebuilt from the tracked card catalog during deployment. Optional extracted source text is ignored and must be handled separately if full source-text RAG is required.
 - Render Free supports a free static site and free Python web service, but the web service sleeps after 15 minutes idle and loses local filesystem changes on restart/redeploy. This is acceptable for a low-traffic trial if index creation is deterministic.
 - The current workspace has no `.git` directory, so a hosted Git deployment cannot start until the project is available in a Git provider or another supported source path.
+
+## Mobile reading and shuffle findings (2026-11-02)
+
+- The draw page already refreshes the deck through `fetchDeck()` and has a `重新洗牌` button, but the loading state is only a text status; a dedicated animated deck stage is needed to make the shuffle action visible.
+- `deck-card:hover` raises the card on pointer devices, but mobile needs touch/keyboard states and a longer easing curve so the interaction remains understandable without hover.
+- `frontend/src/api.ts` waits indefinitely for `fetch()`; a lost mobile connection can leave the submit button in `生成中` for an unbounded period.
+- `backend/app/llm/gemini_client.py` creates `genai.Client` without `HttpOptions.timeout` and uses the model's default thinking level, which can make a mobile request feel stalled.
+- `backend/app/main.py` has no application-level cap on simultaneous reading calls; a small semaphore with a clear 429 response can protect the single Render Free instance and shared Gemini quota.
+- Official Gemini guidance documents client timeouts through `HttpOptions` and allows `thinking_level="low"` for Gemini 3.8 Flash; the exact quota remains project-specific in AI Studio.

@@ -123,6 +123,35 @@
     @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-oracleGold/45 bg-oracleGold/10 px-3 py-2 text-xs text-paleGold transition hover:bg-oracleGold/20 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  .shuffle-stage {
+    @apply relative flex min-h-56 flex-col items-center justify-end overflow-hidden rounded-md border border-oracleGold/20 bg-[radial-gradient(ellipse_at_50%_90%,rgba(112,67,148,.3),transparent_66%),rgba(0,0,0,.22)] px-4 pb-5 pt-7;
+  }
+
+  .shuffle-stage-cards {
+    @apply relative h-40 w-full max-w-2xl;
+  }
+
+  .shuffle-stage-card {
+    @apply absolute bottom-2 left-1/2 flex aspect-[2/3] w-12 -translate-x-1/2 items-center justify-center rounded-md border border-oracleGold/55 bg-[#211132] text-oracleGold shadow-[0_10px_20px_rgba(0,0,0,.3)];
+    background-image: radial-gradient(circle at 50% 50%, rgba(231, 202, 121, 0.18) 0 2px, transparent 2px), linear-gradient(135deg, #2a1642, #100918);
+    background-size: 16px 16px, auto;
+    transform: translateX(-50%) rotate(var(--shuffle-angle, 0deg)) translateY(8px);
+    animation: shuffle-card-motion 1.2s cubic-bezier(.22,.8,.28,1) var(--shuffle-delay, 0ms) infinite;
+  }
+
+  .shuffle-stage-card::before {
+    @apply pointer-events-none absolute inset-1 rounded border border-oracleGold/25;
+    content: "";
+  }
+
+  .shuffle-stage-card > span {
+    @apply relative text-lg;
+  }
+
+  .shuffle-stage-caption {
+    @apply relative z-10 inline-flex items-center gap-2 rounded-full border border-oracleGold/30 bg-[#100a1c]/90 px-4 py-2 text-sm text-paleGold shadow-[0_8px_24px_rgba(0,0,0,.25)];
+  }
+
   .drawn-card-grid {
     @apply flex w-full flex-row flex-wrap items-start justify-center gap-5;
   }
@@ -259,11 +288,12 @@
   }
 
   .deck-card {
-    @apply relative min-w-0 flex-1 origin-bottom bg-transparent p-0 text-oracleGold shadow-none transition-[transform,opacity,filter] duration-200 hover:z-[200] disabled:cursor-not-allowed disabled:opacity-45 disabled:grayscale;
+    @apply relative min-w-0 flex-1 origin-bottom bg-transparent p-0 text-oracleGold shadow-none transition-[transform,opacity,filter] duration-300 hover:z-[200] disabled:cursor-not-allowed disabled:opacity-45 disabled:grayscale;
     flex-basis: 0;
     height: var(--fan-card-height, 8rem);
     transform: translateY(var(--fan-lift, 0px)) rotate(var(--fan-rotation, 0deg));
     z-index: var(--fan-index);
+    touch-action: manipulation;
   }
 
   .deck-card-visual {
@@ -274,7 +304,17 @@
   }
 
   .deck-card:hover {
-    transform: translateY(calc(var(--fan-lift, 0px) - 12px)) rotate(var(--fan-rotation, 0deg)) scale(1.06);
+    transform: translateY(calc(var(--fan-lift, 0px) - 15px)) rotate(var(--fan-rotation, 0deg)) scale(1.08);
+  }
+
+  .deck-card:focus-visible {
+    outline: 2px solid theme("colors.oracleGold");
+    outline-offset: 3px;
+    transform: translateY(calc(var(--fan-lift, 0px) - 15px)) rotate(var(--fan-rotation, 0deg)) scale(1.08);
+  }
+
+  .deck-card:active {
+    transform: translateY(calc(var(--fan-lift, 0px) - 10px)) rotate(var(--fan-rotation, 0deg)) scale(1.04);
   }
 
   .deck-card:hover .deck-card-visual {
@@ -283,6 +323,10 @@
 
   .deck-fan-complete {
     @apply opacity-70;
+  }
+
+  .deck-fan-ready .deck-card {
+    animation: deck-card-arrive 480ms cubic-bezier(.22,.8,.28,1) var(--fan-delay, 0ms) both;
   }
 
   .deck-card-visual::before {
@@ -312,6 +356,10 @@
 
   .draw-question-panel {
     @apply space-y-4 rounded-md border border-oracleGold/30 bg-oracleGold/10 p-4;
+  }
+
+  .reading-progress {
+    @apply text-xs leading-5 text-[#bdb292];
   }
 
   .orientation-button {
@@ -344,6 +392,47 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes shuffle-card-motion {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: translateX(calc(-50% + var(--shuffle-offset, 0px))) rotate(var(--shuffle-angle, 0deg)) translateY(10px) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(calc(-50% + var(--shuffle-offset, 0px))) rotate(var(--shuffle-angle, 0deg)) translateY(-12px) scale(1.03);
+  }
+}
+
+@keyframes deck-card-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--fan-lift, 0px) + 12px)) rotate(var(--fan-rotation, 0deg)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--fan-lift, 0px)) rotate(var(--fan-rotation, 0deg)) scale(1);
+  }
+}
+
+@media (hover: none) {
+  .deck-card:hover {
+    transform: translateY(var(--fan-lift, 0px)) rotate(var(--fan-rotation, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuffle-stage-card,
+  .deck-fan-ready .deck-card {
+    animation: none;
+  }
+
+  .deck-card,
+  .deck-card-visual {
+    transition: none;
   }
 }
 
