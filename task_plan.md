@@ -135,9 +135,9 @@
 
 ### Phases
 
-- [in_progress] Phase 19: 修复生产环境动态网格类被清除导致的牌面尺寸为零
-- [in_progress] Phase 20: 增加 2.4 秒中央洗牌遮罩与动画
-- [pending] Phase 21: 构建、线上抽牌和重新洗牌验证并发布
+- [complete] Phase 19: 修复生产环境动态网格类被清除导致的牌面尺寸为零
+- [complete] Phase 20: 增加 2.4 秒中央洗牌遮罩与动画
+- [complete] Phase 21: 构建、线上抽牌和重新洗牌验证并发布
 
 ### Initial findings
 
@@ -150,3 +150,12 @@
 | Error | Attempt | Resolution |
 |---|---:|---|
 | 已打开的 Chrome 抽牌 tab 在复现时出现 CDP focus emulation timeout | 1 | 不重复操作原 tab，改用同一 Chrome 中的新测试 tab，成功复现并读取计算样式。 |
+| 等待 Render 部署的浏览器调用超过自动化时限 | 1 | 重新读取浏览器状态后确认 `95aa4de` 已变为 Live，再完成线上验证。 |
+
+### Implementation and verification
+
+- 将动态的 `drawn-card-grid-${cards.length}` 改为静态可发现的 `drawn-card-grid-single` / `drawn-card-grid-three`，避免生产 CSS 清除布局规则。
+- 抽牌后线上单张经典牌面计算为约 `231.99px × 347.99px`，不再缩成约 `1.67px` 的细线。
+- 洗牌改为固定屏幕中央的半透明 `fixed` overlay，中央显示扇开的牌背动画；初始洗牌和重新洗牌都至少保持 2.4 秒。
+- `npm run build` 通过，产物包含静态网格和 overlay 规则；Render `95aa4de` 已部署为 Live。
+- 线上验证通过：初始洗牌遮罩出现并结束；抽牌显示经典牌面；重新洗牌在 1.4 秒时仍显示，约 2.7 秒后结束并恢复 78 张牌。

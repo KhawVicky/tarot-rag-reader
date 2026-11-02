@@ -49,3 +49,6 @@
 - The direct cause is the dynamic JSX class `drawn-card-grid-${cards.length}`. The production Tailwind build did not retain the custom `.drawn-card-grid-1` rule, so the one-card grid fell back to an auto-sized implicit column.
 - The fix should use literal, statically discoverable classes for the one-card and three-card variants, then verify the compiled CSS contains both grid-template rules.
 - The existing shuffle stage is inside the table and ends as soon as the deck request resolves. A fixed, translucent overlay with a minimum 2.4-second animation gives the user a visible central shuffle moment for both initial load and re-shuffle.
+- After pushing commit `95aa4de`, the Render static site still served the previous asset hash during the first ~25 seconds of polling; deployment completion remains pending before final production verification.
+- Render later completed commit `95aa4de` as Live. The updated production CSS restored the one-card grid to `231.99px × 347.99px`, and the central overlay was present during initial load and re-shuffle.
+- Re-shuffle verification showed the overlay still present at 1.4 seconds and gone after roughly 2.7 seconds, with all 78 deck cards restored.
