@@ -100,4 +100,7 @@
 
 - 用户反馈线上结果没有显示抽到的牌，也没有出现综合解读；核对后确认上一轮结果页/牌面 UI 仍未提交到 `.deploy-git`，线上实际还是旧前端。
 - 已确认当前 LLM system prompt 与请求标签仍为中文；本轮改为英文指令，并明确模型输出字段必须使用简体中文。
-- 下一步：补强三张牌综合输出约束，构建后提交推送，并在 Render 线上确认结果页包含三张牌与综合解读。
+- 已补强三张牌综合输出约束：`spread_synthesis` 必须点名每张牌、牌位、正逆位并结合用户问题；`card_interaction` 必须整合全部牌；多牌时 `single_card_analysis` 为空；后端对模型漏牌名/位置的输出增加兜底补全。
+- 已新增 `backend/tests/test_llm_integration.py`，并通过 5 个后端测试、Python 编译和前端 `npm run build`。
+- 已提交 `105fbd9` 并推送到 GitHub；Render 线上验证到 3 张实际 Rider–Waite 牌图、3 个结构摘要项和包含全部牌的综合解读。
+- 现有浏览器里的旧结果可能来自 `sessionStorage`，不会自动重新调用 LLM；要验证新 prompt，请刷新后重新洗牌/抽牌并重新点击解读。

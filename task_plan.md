@@ -243,11 +243,13 @@
 ### Phases
 
 - [complete] Phase 29: 核对线上旧版本与本地结果页/LLM prompt 差异
-- [in_progress] Phase 30: 更新英文 prompt 与三张牌综合输出约束
-- [ ] Phase 31: 构建、提交、推送并线上验证结果页
+- [complete] Phase 30: 更新英文 prompt 与三张牌综合输出约束
+- [complete] Phase 31: 构建、提交、推送并线上验证结果页
 
 ### Initial findings
 
 - 本地 `.deploy-git` 的 HEAD 仍是 `2675915`，上一轮 `ResultPage`/`styles.css` 修改处于工作树未提交状态，因此 Render 线上继续提供旧结果页。
 - `prompts/tarot_reader_system.zh.md` 和 `backend/app/llm/gemini_client.py` 的请求指令仍使用中文；需要改成英文指令，同时明确用户可见字段仍输出简体中文。
 - 当前 prompt 虽然提到综合解读，但没有用可验证的英文硬约束要求 `spread_synthesis` 必须点名三张牌、位置、正逆位并串联用户问题；本轮会补上并限制重复冗长内容。
+- 已完成：system prompt 和请求 scaffolding 改为英文，同时要求模型的 JSON 内容保持简体中文；多牌结果强制综合全部牌、位置与正逆位，后端增加不完整模型输出的兜底补全，并将单牌分析留空。
+- 已完成：新增多牌综合输出单元测试；前端构建、后端测试和 Python 编译均通过；提交 `105fbd9` 已推送到 GitHub，Render 线上确认显示 3 张 Rider–Waite 牌面、3 个牌面结构项和综合解读。
