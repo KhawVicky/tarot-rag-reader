@@ -208,3 +208,46 @@
 - 牌堆设置 `touch-action: none`，线上最新资源确认加载 `touch-action: none`、78 个 `data-deck-index` 牌按钮，以及 touch 事件处理代码。
 - `npm run build` 通过；第二轮提交 `bd647d5` 已推送，最新线上静态资源为 `index-CggGJw6k.css` / `index-BXZNsTwO.js`。
 - 当前 CUA 浏览器可验证代码与运行时配置，但不能注入真实手机手指；真实触屏应在页面刷新后直接横向滑过牌堆验证。
+
+## 结果页牌面与 source 牌阵对照（2026-11-02）
+
+### Goal
+
+让解读结果直接展示抽到的 Rider–Waite 牌面，并把互动、元素、数字信息合并成紧凑的牌面结构摘要；同时核对当前牌阵是否与 source 中的进阶牌阵一致。
+
+### Phases
+
+- [complete] Phase 26: 核对结果响应、牌面目录与 source 牌阵资料
+- [complete] Phase 27: 改造结果页牌面展示与紧凑分析区
+- [complete] Phase 28: 构建、浏览器验证并同步文档/部署
+
+### Initial findings
+
+- `ResultPage` 目前只把 `reading.cards` 拼成一段文字，没有请求 `/api/cards`，因此结果页无法复用现有 `TarotCardFace`。
+- `card_interaction`、`element_analysis`、`numerology_analysis` 目前分别渲染为三个完整面板，内容较长，和用户希望的“整合起来”不一致。
+- `knowledge_base/source_text/tarot_epub_extracted.txt` 的牌阵章节明确强调多牌要“将所有的牌结合成一个故事”，并收录是非题、人际关系、直指核心等进阶牌阵；当前 `backend/app/spreads.py` 仍提供单张、三张、过去/现在/未来、现状/挑战/建议四个简化选项，数量和位置尚未完全对应 source 的进阶牌阵。
+
+### Implementation and verification
+
+- `ResultPage` 现在加载 `/api/cards`，按牌名将结果卡片映射到现有 `TarotCardFace`，结果页会横向显示实际 Rider–Waite 牌图；目录请求失败时仍回退到本地经典牌框。
+- 牌组互动、元素节奏、数字线索合并为一个“牌面结构”面板，默认只显示压缩摘要，完整内容通过原生 details 展开；综合解读现在紧接在结构面板之前。
+- `npm run build` 通过；本地 Chrome 冒烟检查确认三张牌数量为 3、Rider–Waite 图片请求为 3、分析面板可展开。临时测试数据和测试页面已删除。
+- 本轮未改变后端牌阵定义或发布部署；当前四个简化牌阵与 source 的进阶牌阵仍需后续单独设计位置数量后再对齐。
+
+## 英文 LLM prompt 与结果页上线修复（2026-11-03）
+
+### Goal
+
+将 LLM 的系统指令与请求标签改为英文，同时强制三张牌输出一个包含全部牌、牌位、正逆位和用户问题的综合解读，并把上一轮结果页牌面改动发布到线上。
+
+### Phases
+
+- [complete] Phase 29: 核对线上旧版本与本地结果页/LLM prompt 差异
+- [in_progress] Phase 30: 更新英文 prompt 与三张牌综合输出约束
+- [ ] Phase 31: 构建、提交、推送并线上验证结果页
+
+### Initial findings
+
+- 本地 `.deploy-git` 的 HEAD 仍是 `2675915`，上一轮 `ResultPage`/`styles.css` 修改处于工作树未提交状态，因此 Render 线上继续提供旧结果页。
+- `prompts/tarot_reader_system.zh.md` 和 `backend/app/llm/gemini_client.py` 的请求指令仍使用中文；需要改成英文指令，同时明确用户可见字段仍输出简体中文。
+- 当前 prompt 虽然提到综合解读，但没有用可验证的英文硬约束要求 `spread_synthesis` 必须点名三张牌、位置、正逆位并串联用户问题；本轮会补上并限制重复冗长内容。

@@ -66,3 +66,16 @@
 - The robust path is to map the touch `clientX` to the fan's padded content range, use native touch handlers as the primary path, and set `touch-action: none` for the interactive fan.
 - Second pass is live: production loads `index-CggGJw6k.css` / `index-BXZNsTwO.js`, computes `touch-action: none` on `.deck-fan`, and renders 78 indexed deck buttons. The code now maps touch coordinates directly across the fan and also listens to native touch lifecycle events.
 - The browser automation surface can inspect the live touch configuration but cannot synthesize a physical finger gesture; final tactile confirmation must be made on the user's phone after refreshing the page.
+
+## Result page card display and source spread findings (2026-11-02)
+
+- `frontend/src/pages/ResultPage.tsx` currently renders the selected cards only as `position：card（orientation）` text. It does not load the card catalog and therefore cannot provide the existing Rider–Waite image component with card metadata.
+- `TarotCardFace` already supports the same classic card image/fallback used by the draw and manual-entry pages, so the focused fix is to fetch `/api/cards` on the result page and map `card_name` to catalog details.
+- The three structural analyses are separate long panels. A compact summary plus a collapsed full-detail area will preserve the information while making the result readable.
+- The checked source text is present at `knowledge_base/source_text/tarot_epub_extracted.txt`. Its “牌阵百宝箱” section includes 是非题、人际关系、直指核心 and its later “解牌秘笈” section explicitly recommends combining all cards into one coherent story. The app's selectable spreads remain the four simplified definitions in `backend/app/spreads.py`; they are not a one-to-one implementation of those advanced source spreads.
+
+## LLM prompt and production result mismatch findings (2026-11-03)
+
+- The local deploy Git HEAD is still `2675915`, while the result-page card UI changes are only unstaged modifications in the deploy work tree; this explains why the user's online result page did not change.
+- `prompts/tarot_reader_system.zh.md` is still written in Chinese, and `backend/app/llm/gemini_client.py` also labels the user prompt in Chinese. The system instructions and request scaffolding should be English, while the generated user-facing JSON values should remain Simplified Chinese.
+- The existing multi-card instruction is directionally correct but does not enforce a checklist for every selected card, position and orientation inside `spread_synthesis`; the updated prompt will make that requirement explicit and keep the three structural analyses concise/non-repetitive.

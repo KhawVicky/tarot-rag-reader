@@ -469,6 +469,74 @@
     @apply leading-8 text-[#d8cda9];
   }
 
+  .result-card-grid {
+    @apply grid w-full items-start gap-2 sm:gap-4;
+  }
+
+  .result-card-grid-single {
+    grid-template-columns: minmax(0, 180px);
+  }
+
+  .result-card-grid-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .result-card-item {
+    @apply min-w-0 space-y-2 text-center;
+  }
+
+  .result-card-position {
+    @apply block min-h-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-oracleGold;
+  }
+
+  .result-card-grid .classic-card-image-label {
+    @apply inset-x-1 bottom-1 px-1 py-0.5;
+  }
+
+  .result-card-grid .classic-card-image-label span:first-child {
+    @apply text-xs;
+  }
+
+  .result-card-grid .classic-card-image-label span:last-child {
+    @apply text-[8px] tracking-[0.12em];
+  }
+
+  .result-structure-panel {
+    @apply space-y-5;
+  }
+
+  .result-structure-heading {
+    @apply flex items-start justify-between gap-4;
+  }
+
+  .result-structure-note {
+    @apply rounded-full border border-oracleGold/25 px-3 py-1 text-xs text-oracleGold;
+  }
+
+  .result-structure-summary {
+    @apply grid gap-4 md:grid-cols-3;
+  }
+
+  .result-structure-item {
+    @apply border-l border-oracleGold/35 pl-3;
+  }
+
+  .result-structure-label {
+    @apply text-sm font-semibold text-paleGold;
+  }
+
+  .result-structure-text {
+    @apply mt-2 text-sm leading-6 text-[#d8cda9];
+  }
+
+  .result-structure-details {
+    @apply border-t border-oracleGold/15 pt-4 text-sm text-[#bdb292];
+  }
+
+  .result-structure-details summary {
+    @apply cursor-pointer text-oracleGold transition hover:text-paleGold;
+  }
+
 }
 
 @keyframes rise {
@@ -549,6 +617,14 @@
 
   .drawn-card-grid-three .classic-card-image-label span:last-child {
     font-size: .48rem;
+  }
+
+  .result-card-grid .classic-card-image-label span:first-child {
+    font-size: .58rem;
+  }
+
+  .result-card-grid .classic-card-image-label span:last-child {
+    font-size: .44rem;
   }
 }
 

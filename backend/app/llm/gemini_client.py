@@ -46,6 +46,44 @@ def _generate_content(client: genai.Client, model: str, contents: str, config: t
         raise
 
 
+def _ensure_integrated_multi_card_fields(parsed: dict, cards: list[DrawnCard]) -> dict:
+    """Keep the result useful if a model returns a legacy or incomplete multi-card shape."""
+    legacy_analysis = parsed.get("single_card_analysis")
+    if not parsed.get("spread_synthesis"):
+        if isinstance(legacy_analysis, list):
+            parsed["spread_synthesis"] = "\n\n".join(str(item) for item in legacy_analysis if str(item).strip())
+        else:
+            parsed["spread_synthesis"] = str(parsed.get("card_interaction", ""))
+
+    if len(cards) < 2:
+        return parsed
+
+    card_manifest = "；".join(
+        f"{card.position or '未指定位置'}：{card.card_name}（{'正位' if card.orientation == 'upright' else '逆位'}）"
+        for card in cards
+    )
+    required_tokens = [
+        token
+        for card in cards
+        for token in (
+            card.position or "",
+            card.card_name,
+            "正位" if card.orientation == "upright" else "逆位",
+        )
+        if token
+    ]
+    synthesis = str(parsed.get("spread_synthesis", "")).strip()
+    if not all(token in synthesis for token in required_tokens):
+        parsed["spread_synthesis"] = f"{synthesis}\n\n本次综合牌面：{card_manifest}".strip()
+
+    interaction = str(parsed.get("card_interaction", "")).strip()
+    if not all(card.card_name in interaction for card in cards):
+        parsed["card_interaction"] = f"{interaction}\n综合观察：{card_manifest}".strip()
+
+    parsed["single_card_analysis"] = []
+    return parsed
+
+
 def generate_reading(
     question: str,
     spread_name: str,
@@ -62,20 +100,21 @@ def generate_reading(
         http_options=types.HttpOptions(timeout=settings.gemini_request_timeout_ms),
     )
     card_lines = [
-        f"- {card.position or '未指定位置'}：{card.card_name}（{'正位' if card.orientation == 'upright' else '逆位'}）"
+        f"- Position: {card.position or 'unspecified'} | Card: {card.card_name} | Orientation: {'upright' if card.orientation == 'upright' else 'reversed'}"
         for card in cards
     ]
     context_lines = [
-        f"[{index}] 来源={context.source} 元数据={context.metadata}\n{context.content}"
+        f"[{index}] Source={context.source} | Metadata={context.metadata}\n{context.content}"
         for index, context in enumerate(contexts, start=1)
     ]
     user_prompt = "\n\n".join(
         [
-            f"用户问题：{question}",
-            f"牌阵：{spread_name}",
-            "抽到的牌：\n" + "\n".join(card_lines),
-            "RAG 检索内容：\n" + "\n\n".join(context_lines),
-            "请严格按系统要求输出 JSON。",
+            f"User question (the final answer must be in Simplified Chinese): {question}",
+            f"Spread: {spread_name}",
+            "Drawn cards:\n" + "\n".join(card_lines),
+            "Retrieved RAG context:\n" + "\n\n".join(context_lines),
+            "Mandatory multi-card checklist: if more than one card is supplied, name every supplied card, position, and orientation in spread_synthesis, and connect every card in card_interaction.",
+            "Return exactly one JSON object and follow every system instruction.",
         ]
     )
     generation_config = types.GenerateContentConfig(
@@ -97,11 +136,6 @@ def generate_reading(
         )
         response = _generate_content(client, fallback_model, user_prompt, generation_config)
     parsed = _parse_json_response(response.text or "{}")
-    if not parsed.get("spread_synthesis"):
-        legacy_analysis = parsed.get("single_card_analysis")
-        if isinstance(legacy_analysis, list):
-            parsed["spread_synthesis"] = "\n\n".join(str(item) for item in legacy_analysis)
-        else:
-            parsed["spread_synthesis"] = str(parsed.get("card_interaction", ""))
+    parsed = _ensure_integrated_multi_card_fields(parsed, cards)
     return ReadingResult.model_validate(parsed)
 

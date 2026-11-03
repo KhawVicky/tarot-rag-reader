@@ -17,7 +17,7 @@ export default function AppShell() {
               <Sparkles size={18} />
             </span>
             <span className="site-logo-copy">
-              <strong>Tarot RAG</strong>
+              <strong>塔罗</strong>
               <small>Reader</small>
             </span>
           </Link>
