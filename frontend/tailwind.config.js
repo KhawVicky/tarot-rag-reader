@@ -4,11 +4,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        midnight: "#0b0d14",
-        plum: "#171a22",
-        violetInk: "#1a1e28",
-        oracleGold: "#d6b86a",
-        paleGold: "#f1eadc",
+        midnight: "#171114",
+        plum: "#241b1e",
+        violetInk: "#302326",
+        oracleGold: "#c9a86a",
+        paleGold: "#f1e7d3",
       },
       boxShadow: {
         tarot: "0 24px 80px rgba(0, 0, 0, 0.35)",

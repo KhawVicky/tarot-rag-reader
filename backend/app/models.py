@@ -56,12 +56,13 @@ class RetrievedContext(BaseModel):
 class ReadingResult(BaseModel):
     spread_synthesis: str
     single_card_analysis: list[str] = Field(default_factory=list)
-    card_interaction: str
-    element_analysis: str
-    numerology_analysis: str
-    overall_message: str
+    card_interaction: str = ""
+    element_analysis: str = ""
+    numerology_analysis: str = ""
+    overall_message: str = ""
     direct_answer: str
     advice: str
+    reading_notice: str = ""
 
 
 class ReadingResponse(BaseModel):

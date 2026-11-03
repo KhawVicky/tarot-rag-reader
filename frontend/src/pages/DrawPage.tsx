@@ -208,7 +208,7 @@ export default function DrawPage() {
     setReadingLoading(true);
     try {
       const response = await createReading(question.trim(), spreadType, cards);
-      sessionStorage.setItem("latestReading", JSON.stringify(response));
+      sessionStorage.setItem("latestReading", JSON.stringify({ ...response, reading_source: "draw" }));
       navigate("/result");
     } catch (err) {
       setError(err instanceof Error ? err.message : "生成失败");
@@ -219,11 +219,19 @@ export default function DrawPage() {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="draw-intro mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <svg aria-hidden="true" className="draw-intro-ornament" viewBox="0 0 240 240" fill="none">
+          <circle cx="120" cy="120" r="87" />
+          <circle cx="120" cy="120" r="72" strokeDasharray="2 7" />
+          <path d="M120 13v24M120 203v24M13 120h24M203 120h24M44 44l17 17M179 179l17 17M196 44l-17 17M61 179l-17 17" />
+          <path d="M139 65a54 54 0 1 0 38 81A49 49 0 0 1 139 65Z" />
+          <path d="m120 86 4 23 23 4-23 4-4 23-4-23-23-4 23-4 4-23Z" />
+          <circle cx="164" cy="76" r="3" fill="currentColor" stroke="none" />
+        </svg>
         <div>
           <p className="section-kicker">抽牌</p>
           <h1 className="font-display text-4xl text-paleGold sm:text-5xl">在牌桌上抽牌</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#a3a9b8]">先选择牌阵，再从完整牌堆中抽牌。牌面会按抽取顺序从左到右展开，方便看清每一张。</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#b8aa9a]">先选择牌阵，再从完整牌堆中抽牌。牌面会按抽取顺序从左到右展开，方便看清每一张。</p>
         </div>
         <Link className="text-sm text-oracleGold transition hover:text-paleGold" to="/reading">
           手动填写牌面 →
@@ -235,7 +243,7 @@ export default function DrawPage() {
           <div>
             <p className="section-kicker">选择牌阵</p>
             <h2 className="font-display text-2xl text-paleGold">选择牌阵</h2>
-            <p className="mt-2 text-sm leading-6 text-[#a3a9b8]">牌阵会决定需要抽取的张数与每张牌的位置。</p>
+            <p className="mt-2 text-sm leading-6 text-[#b8aa9a]">牌阵会决定需要抽取的张数与每张牌的位置。</p>
           </div>
 
           <div className="draw-spread-list" aria-label="选择牌阵">
@@ -247,6 +255,9 @@ export default function DrawPage() {
                 onClick={() => changeSpread(spread.id)}
                 type="button"
               >
+                <span className="spread-glyph" aria-hidden="true">
+                  {spread.positions.map((position) => <i key={position} />)}
+                </span>
                 <div className="flex items-center justify-between gap-3">
                   <strong>{spread.name}</strong>
                   <span className="draw-spread-count">{spread.positions.length} 张</span>
@@ -353,7 +364,7 @@ export default function DrawPage() {
               <div>
                 <p className="section-kicker">直接提问</p>
                 <h3 className="font-display text-2xl text-paleGold">直接提问</h3>
-                <p className="mt-2 text-sm leading-6 text-[#c7cbd4]">牌已经准备好，直接在这里输入问题即可开始解读。</p>
+                <p className="mt-2 text-sm leading-6 text-[#d8cbbb]">牌已经准备好，直接在这里输入问题即可开始解读。</p>
               </div>
               <textarea
                 className="text-input min-h-28 resize-y"

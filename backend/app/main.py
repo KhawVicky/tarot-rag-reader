@@ -1,11 +1,12 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from google.genai.errors import APIError
 from threading import BoundedSemaphore
 
 from app.config import get_settings
 from app.deck import create_shuffled_deck
 from app.knowledge import get_card_by_name, load_card_catalog
-from app.llm.gemini_client import generate_reading
+from app.llm.gemini_client import _is_transient_api_error, generate_reading
 from app.models import DrawnCard, ReadingRequest, ReadingResponse
 from app.rag.vector_store import retrieve_contexts
 from app.spreads import SPREADS, get_spread
@@ -89,6 +90,10 @@ def create_reading(payload: ReadingRequest) -> ReadingResponse:
     try:
         contexts = retrieve_contexts(payload.question, spread.name, normalized_cards)
         result = generate_reading(payload.question, spread.name, normalized_cards, contexts)
+    except APIError as exc:
+        if _is_transient_api_error(exc):
+            raise HTTPException(status_code=503, detail="解读服务暂时繁忙，请稍后再试。") from exc
+        raise HTTPException(status_code=502, detail="解读服务暂时不可用，请稍后再试。") from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:

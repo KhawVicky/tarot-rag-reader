@@ -94,7 +94,7 @@ export default function ReadingPage() {
     setLoading(true);
     try {
       const response = await createReading(question, spreadType, cards);
-      sessionStorage.setItem("latestReading", JSON.stringify(response));
+      sessionStorage.setItem("latestReading", JSON.stringify({ ...response, reading_source: "manual" }));
       navigate("/result");
     } catch (err) {
       setError(err instanceof Error ? err.message : "生成失败");
@@ -109,7 +109,7 @@ export default function ReadingPage() {
         <div>
           <p className="section-kicker">手动填写</p>
           <h1 className="font-display text-4xl text-paleGold sm:text-5xl">填写解读</h1>
-          <p className="mt-3 text-sm text-[#a3a9b8]">手动指定牌面与正逆位，再输入你的问题。</p>
+          <p className="mt-3 text-sm text-[#b8aa9a]">手动指定牌面与正逆位，再输入你的问题。</p>
         </div>
         <Link className="text-sm text-oracleGold transition hover:text-paleGold" to="/draw">
           去抽牌桌 →
@@ -121,7 +121,7 @@ export default function ReadingPage() {
           <div>
             <p className="section-kicker">选择牌阵</p>
             <h2 className="font-display text-2xl text-paleGold">选择牌阵</h2>
-            <p className="mt-2 text-sm leading-6 text-[#a3a9b8]">牌阵会决定需要填写的张数与每张牌的位置。</p>
+            <p className="mt-2 text-sm leading-6 text-[#b8aa9a]">牌阵会决定需要填写的张数与每张牌的位置。</p>
           </div>
 
           <div className="draw-spread-list" aria-label="选择牌阵">
@@ -133,6 +133,9 @@ export default function ReadingPage() {
                 onClick={() => changeSpread(spread.id)}
                 type="button"
               >
+                <span className="spread-glyph" aria-hidden="true">
+                  {spread.positions.map((position) => <i key={position} />)}
+                </span>
                 <div className="flex items-center justify-between gap-3">
                   <strong>{spread.name}</strong>
                   <span className="draw-spread-count">{spread.positions.length} 张</span>

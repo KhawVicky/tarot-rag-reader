@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+import time
 
 from google import genai
 from google.genai.errors import APIError
@@ -47,10 +48,10 @@ def _generate_content(client: genai.Client, model: str, contents: str, config: t
 
 
 def _ensure_integrated_multi_card_fields(parsed: dict, cards: list[DrawnCard]) -> dict:
-    """Keep the result useful if a model returns a legacy or incomplete multi-card shape."""
+    """Preserve legacy single-card output and flag incomplete multi-card synthesis."""
     legacy_analysis = parsed.get("single_card_analysis")
     if not parsed.get("spread_synthesis"):
-        if isinstance(legacy_analysis, list):
+        if len(cards) == 1 and isinstance(legacy_analysis, list):
             parsed["spread_synthesis"] = "\n\n".join(str(item) for item in legacy_analysis if str(item).strip())
         else:
             parsed["spread_synthesis"] = str(parsed.get("card_interaction", ""))
@@ -58,30 +59,15 @@ def _ensure_integrated_multi_card_fields(parsed: dict, cards: list[DrawnCard]) -
     if len(cards) < 2:
         return parsed
 
-    card_manifest = "；".join(
-        f"{card.position or '未指定位置'}：{card.card_name}（{'正位' if card.orientation == 'upright' else '逆位'}）"
-        for card in cards
-    )
-    required_tokens = [
-        token
-        for card in cards
-        for token in (
-            card.position or "",
-            card.card_name,
-            "正位" if card.orientation == "upright" else "逆位",
-        )
-        if token
-    ]
-    synthesis = str(parsed.get("spread_synthesis", "")).strip()
-    if not all(token in synthesis for token in required_tokens):
-        parsed["spread_synthesis"] = f"{synthesis}\n\n本次综合牌面：{card_manifest}".strip()
-
-    interaction = str(parsed.get("card_interaction", "")).strip()
-    if not all(card.card_name in interaction for card in cards):
-        parsed["card_interaction"] = f"{interaction}\n综合观察：{card_manifest}".strip()
-
+    if _missing_card_names(parsed, cards):
+        parsed["reading_notice"] = "综合解读可能未充分涵盖所有牌面，请重新解读以获取更完整的分析。"
     parsed["single_card_analysis"] = []
     return parsed
+
+
+def _missing_card_names(parsed: dict, cards: list[DrawnCard]) -> list[str]:
+    synthesis = str(parsed.get("spread_synthesis") or "")
+    return [card.card_name for card in cards if card.card_name not in synthesis]
 
 
 def generate_reading(
@@ -113,7 +99,7 @@ def generate_reading(
             f"Spread: {spread_name}",
             "Drawn cards:\n" + "\n".join(card_lines),
             "Retrieved RAG context:\n" + "\n\n".join(context_lines),
-            "Mandatory multi-card checklist: if more than one card is supplied, name every supplied card, position, and orientation in spread_synthesis, and connect every card in card_interaction.",
+            "For a multi-card spread, connect every supplied card in spread_synthesis. Leave legacy analysis fields empty.",
             "Return exactly one JSON object and follow every system instruction.",
         ]
     )
@@ -122,8 +108,10 @@ def generate_reading(
         response_mime_type="application/json",
         thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
     )
+    started_at = time.monotonic()
+    model = settings.gemini_chat_model
     try:
-        response = _generate_content(client, settings.gemini_chat_model, user_prompt, generation_config)
+        response = _generate_content(client, model, user_prompt, generation_config)
     except APIError as error:
         fallback_model = settings.gemini_fallback_chat_model
         if not fallback_model or fallback_model == settings.gemini_chat_model or not _is_transient_api_error(error):
@@ -134,8 +122,30 @@ def generate_reading(
             error.code,
             fallback_model,
         )
-        response = _generate_content(client, fallback_model, user_prompt, generation_config)
+        model = fallback_model
+        response = _generate_content(client, model, user_prompt, generation_config)
     parsed = _parse_json_response(response.text or "{}")
+    missing = _missing_card_names(parsed, cards) if len(cards) > 1 else []
+    repair_budget_ms = min(15_000, 78_000 - int((time.monotonic() - started_at) * 1000))
+    if missing and repair_budget_ms >= 3_000:
+        repair_prompt = (
+            user_prompt
+            + "\n\nThe previous response omitted these cards from spread_synthesis: "
+            + ", ".join(missing)
+            + ". Return a complete replacement JSON object. Integrate every selected card into the interpretation; do not merely append a list."
+        )
+        try:
+            repair_client = genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(timeout=repair_budget_ms),
+            )
+            repaired_response = _generate_content(repair_client, model, repair_prompt, generation_config)
+            repaired = _parse_json_response(repaired_response.text or "{}")
+            if not _missing_card_names(repaired, cards):
+                ReadingResult.model_validate(repaired)
+                parsed = repaired
+        except Exception as error:
+            logger.warning("Could not repair incomplete multi-card reading: %s", type(error).__name__)
     parsed = _ensure_integrated_multi_card_fields(parsed, cards)
     return ReadingResult.model_validate(parsed)
 

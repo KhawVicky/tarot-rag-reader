@@ -32,12 +32,14 @@ export interface ReadingResult {
   overall_message: string;
   direct_answer: string;
   advice: string;
+  reading_notice?: string;
 }
 
 export interface ReadingResponse {
   question: string;
   spread_type: SpreadType;
   cards: DrawnCard[];
+  reading_source?: "draw" | "manual";
   retrieved_contexts: Array<{ source: string; content: string; metadata: Record<string, unknown> }>;
   result: ReadingResult;
 }

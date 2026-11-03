@@ -1,6 +1,6 @@
 # Tarot RAG Reader
 
-中文 AI 塔罗解读 Web Application。前端使用 React + TypeScript + Tailwind CSS，后端使用 FastAPI，RAG 默认使用本地免费 Embedding + ChromaDB，解读使用 Gemini。
+中文 AI 塔罗解读 Web Application。前端使用 React + TypeScript + Tailwind CSS，后端使用 FastAPI 和 Gemini。解读请求使用本地牌义与可选原文进行检索；Embedding 与 ChromaDB 用于索引和可视化。
 
 ## Quick Start
 
@@ -43,8 +43,12 @@ npm run dev
 ## RAG Notes
 
 - `knowledge_base/tarot_cards.zh.json` 提供 78 张牌的结构化 catalog。
+- 每次解读会优先为每张牌提供正逆位、总体牌义和象征资料；如果配置了原文，在有空间且找到相关内容时再加入原文片段和解牌方法。当前请求路径使用本地词语匹配，而非 Chroma 向量相似度检索；繁简体和近义词匹配仍有限。
+- 新结果以综合解读、问题解答和建议为主；元素与数字线索只在有依据且有帮助时融入综合解读。旧结果中的独立分析仍可展开查看。
+- 多牌综合解读漏掉牌名时会尝试一次限时补写；补写失败或时间不足时保留原结果并提示可能不完整。牌名覆盖检查不能保证模型的解释一定正确。
 - 抽牌页优先加载 Rider-Waite-Smith 公版牌图；牌图来自 [sixseeds/tarot-api](https://github.com/sixseeds/tarot-api)，网络不可用时会回退到本地经典牌框与符号牌面。
 - `TAROT_SOURCE_TEXT` 指向 EPUB/OCR 后的 `.txt/.md` 文本文件。
+- `TAROT_SOURCE_PDF` 可指向有可提取文字的 PDF；线上只有在实际提供文件并配置路径后才会检索原文。Render 默认配置不包含这些资料。
 - `EMBEDDING_PROVIDER=local` 时索引免费，不调用 Gemini Embedding。
 - `EMBEDDING_PROVIDER=gemini` 时使用 Gemini Embedding API，可能遇到 free tier 速率限制。
 - 系统不会硬编码 API Key，也不会把 PDF/EPUB 原文提交进项目源码。

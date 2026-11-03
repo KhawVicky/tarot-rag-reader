@@ -7,7 +7,7 @@ export default function AppShell() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-midnight text-[#eef0f5]">
+    <main className="min-h-screen overflow-x-hidden bg-midnight text-[#f1e7d3]">
       <header className="site-header-shell">
         <div className="site-header">
           <Link aria-label="返回 Tarot 抽牌桌" className="site-logo" onClick={closeMenu} to="/">

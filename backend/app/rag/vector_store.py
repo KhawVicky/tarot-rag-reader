@@ -103,7 +103,22 @@ def _rank_retrieval_rows(rows: list[tuple[str, str, dict]], query: str) -> list[
     return sorted(rows, key=score, reverse=True)
 
 
-def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], limit: int = 10) -> list[RetrievedContext]:
+def _source_relevance(text: str, question: str, spread_name: str, cards: list[DrawnCard]) -> int:
+    """Prefer meaningful Chinese phrases and exact card names over individual characters."""
+    document = text.lower()
+    score = 0
+    for card in cards:
+        if card.card_name.lower() in document:
+            score += 8
+    generic_terms = {"单张牌", "三张牌", "第一张", "第二张", "第三张", "核心讯息"}
+    for phrase in (question, spread_name, *(card.position or "" for card in cards)):
+        cleaned = re.sub(r"[^a-z0-9\u4e00-\u9fff]", "", phrase.lower())
+        if len(cleaned) >= 2 and cleaned not in generic_terms:
+            score += sum(1 for index in range(len(cleaned) - 1) if cleaned[index:index + 2] in document)
+    return score
+
+
+def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], limit: int = 12) -> list[RetrievedContext]:
     # Render Free can terminate native Chroma operations with status 132 on request.
     # The deployed catalog is small enough to rank in-process without loading Chroma.
     chunks = build_knowledge_chunks()
@@ -127,19 +142,35 @@ def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], l
                 )
             )
 
-    per_card_limit = max(3, min(4, limit // max(len(cards), 1) + 1))
-    for card in cards:
-        card_query = (
-            f"用户问题：{question}\n牌阵：{spread_name}\n"
-            f"牌位：{card.position or '未指定位置'}\n"
-            f"牌面：{card.card_name}（{'正位' if card.orientation == 'upright' else '逆位'}）\n"
-            "请检索这张牌的总体牌义、正逆位、象征、元素、数字学和牌组关系。"
-        )
-        card_rows = [row for row in rows if row[2].get("card_name") == card.card_name]
-        append_rows(_rank_retrieval_rows(card_rows, card_query)[:per_card_limit])
+    # Give each card its orientation and general meaning before adding symbolic detail.
+    for section in ("orientation", "general", "symbolic_links"):
+        for card in cards:
+            card_rows = [
+                row for row in rows
+                if row[2].get("card_name") == card.card_name and row[2].get("section") == section
+            ]
+            if len(contexts) < limit:
+                append_rows(card_rows[:1])
 
     if len(contexts) < limit:
-        append_rows(_rank_retrieval_rows(rows, build_retrieval_query(question, spread_name, cards)))
+        source_rows = [row for row in rows if row[2].get("source") in {"tarot_source_text", "tarot_source_pdf"}]
+        ranked_sources = sorted(
+            source_rows,
+            key=lambda row: _source_relevance(row[1], question, spread_name, cards),
+            reverse=True,
+        )
+        relevant = [row for row in ranked_sources if _source_relevance(row[1], question, spread_name, cards) > 0]
+        append_rows(relevant[:min(2, limit - len(contexts))])
+
+        # A dedicated interpretation-method excerpt complements card-specific excerpts.
+        method_terms = ("结合三张牌", "结合多张牌", "结合所有的牌", "结合所有牌", "結合三張牌", "結合多張牌", "結合所有的牌", "結合所有牌")
+        methods = [
+            row for row in source_rows
+            if any(term in row[1] for term in method_terms)
+            and not any(title in row[1][:150] for title in ("目录", "目錄"))
+        ]
+        if len(contexts) < limit:
+            append_rows([row for row in methods if row[0] not in seen_ids][:1])
     return contexts[:limit]
 
 
