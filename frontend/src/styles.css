@@ -3,8 +3,14 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
+
   body {
     margin: 0;
+    background: #0b0d14;
+    color: #eef0f5;
     font-family: theme("fontFamily.body");
   }
 
@@ -18,7 +24,7 @@
 
 @layer components {
   .site-header-shell {
-    @apply sticky top-0 z-50 border-b border-oracleGold/15 bg-[#090713]/80 backdrop-blur-xl;
+    @apply sticky top-0 z-50 border-b border-white/10 bg-[#0b0d14]/95 backdrop-blur-sm;
   }
 
   .site-header {
@@ -26,11 +32,11 @@
   }
 
   .site-logo {
-    @apply inline-flex items-center gap-3 text-paleGold transition hover:text-white;
+    @apply inline-flex items-center gap-3 text-[#eef0f5] transition-colors hover:text-white;
   }
 
   .site-logo-mark {
-    @apply grid h-9 w-9 place-items-center rounded-full border border-oracleGold/60 bg-oracleGold/10 text-oracleGold shadow-[0_0_24px_rgba(217,183,95,.16)];
+    @apply grid h-9 w-9 place-items-center rounded-md border border-white/15 bg-[#11141c] text-oracleGold;
   }
 
   .site-logo-copy {
@@ -38,11 +44,11 @@
   }
 
   .site-logo-copy strong {
-    @apply font-display text-lg tracking-[0.04em];
+    @apply font-display text-lg font-medium;
   }
 
   .site-logo-copy small {
-    @apply mt-1 text-[9px] uppercase tracking-[0.3em] text-oracleGold;
+    @apply mt-1 text-[10px] tracking-[0.06em] text-[#a3a9b8];
   }
 
   .site-nav {
@@ -50,44 +56,44 @@
   }
 
   .site-nav-link {
-    @apply rounded-full px-4 py-2 text-sm text-[#bdb292] transition hover:bg-oracleGold/10 hover:text-paleGold;
+    @apply rounded-md px-3 py-2 text-sm text-[#a3a9b8] transition-colors hover:bg-[#1a1e28] hover:text-[#eef0f5];
   }
 
   .site-nav-link-active {
-    @apply bg-oracleGold/10 text-paleGold;
+    @apply bg-[#1a1e28] text-[#eef0f5];
   }
 
   .site-menu-button {
-    @apply hidden h-10 w-10 items-center justify-center rounded-full border border-oracleGold/35 bg-oracleGold/10 text-paleGold transition hover:bg-oracleGold/20;
+    @apply hidden h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-[#11141c] text-[#eef0f5] transition-colors hover:bg-[#1a1e28];
   }
 
   .panel {
-    @apply rounded-lg border border-oracleGold/25 bg-black/35 p-5 shadow-tarot backdrop-blur-md;
+    @apply rounded-xl border border-white/10 bg-[#11141c] p-6;
   }
 
   .gold-button {
-    @apply inline-flex min-h-12 items-center gap-2 rounded-md border border-oracleGold bg-oracleGold px-5 py-3 font-semibold text-midnight transition hover:bg-paleGold disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center gap-2 rounded-md border border-oracleGold bg-oracleGold px-5 py-3 font-semibold text-midnight transition-[background-color,border-color,transform] duration-150 hover:bg-paleGold active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .icon-button {
-    @apply inline-flex h-10 w-10 items-center justify-center rounded-md border border-oracleGold/40 bg-oracleGold/10 text-paleGold transition hover:bg-oracleGold/20 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-[#1a1e28] text-[#eef0f5] transition-colors hover:border-oracleGold/60 hover:bg-[#232936] disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .ghost-button {
-    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-[#c8bb93] transition hover:bg-white/10 hover:text-paleGold;
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-[#a3a9b8] transition-colors hover:bg-[#1a1e28] hover:text-[#eef0f5];
   }
 
   .field-label,
   .section-kicker {
-    @apply mb-2 block text-xs font-semibold uppercase tracking-[0.22em] text-oracleGold;
+    @apply mb-2 block text-[11px] font-medium tracking-[0.06em] text-oracleGold;
   }
 
   .text-input {
-    @apply w-full rounded-md border border-oracleGold/25 bg-[#100a1c] px-3 py-3 text-paleGold outline-none transition placeholder:text-[#7d735d] focus:border-oracleGold;
+    @apply w-full rounded-md border border-white/10 bg-[#0b0d14] px-3 py-3 text-[#eef0f5] outline-none transition-[border-color,background-color] placeholder:text-[#7a8296] focus:border-oracleGold focus:bg-[#11141c];
   }
 
   .choice-card {
-    @apply rounded-md border border-oracleGold/20 bg-[#100a1c]/80 p-4 text-left transition hover:border-oracleGold/60;
+    @apply rounded-lg border border-white/10 bg-[#11141c] p-4 text-left transition-[border-color,background-color] hover:border-oracleGold/55 hover:bg-[#1a1e28];
   }
 
   .choice-card strong {
@@ -95,31 +101,31 @@
   }
 
   .choice-card span {
-    @apply mt-2 block text-sm leading-6 text-[#bdb292];
+    @apply mt-2 block text-sm leading-6 text-[#a3a9b8];
   }
 
   .choice-card-active {
-    @apply border-oracleGold bg-oracleGold/10;
+    @apply border-oracleGold/80 bg-[#1a1e28];
   }
 
   .card-row {
-    @apply space-y-3 rounded-md border border-oracleGold/20 bg-[#0d0817] p-4;
+    @apply space-y-3 rounded-lg border border-white/10 bg-[#11141c] p-4;
   }
 
   .mode-tabs {
-    @apply grid grid-cols-2 gap-1 rounded-md border border-oracleGold/20 bg-[#0d0817] p-1;
+    @apply grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-[#0b0d14] p-1;
   }
 
   .mode-tab {
-    @apply rounded px-3 py-2 text-sm text-[#bdb292] transition hover:bg-oracleGold/10 hover:text-paleGold;
+    @apply rounded-md px-3 py-2 text-sm text-[#a3a9b8] transition-colors hover:bg-[#1a1e28] hover:text-[#eef0f5];
   }
 
   .mode-tab-active {
-    @apply bg-oracleGold/15 text-paleGold shadow-inner;
+    @apply bg-[#1a1e28] text-[#eef0f5] shadow-[inset_0_1px_0_rgba(255,255,255,.12)];
   }
 
   .table-stage {
-    @apply space-y-4 rounded-md border border-oracleGold/20 bg-[radial-gradient(circle_at_50%_0%,rgba(112,67,148,.28),transparent_54%),#0d0817] p-4;
+    @apply space-y-4 rounded-lg border border-white/10 bg-[#0b0d14] p-4;
   }
 
   .draw-page-layout {
@@ -148,7 +154,7 @@
   }
 
   .draw-spread-count {
-    @apply mt-0 shrink-0 rounded-full border border-oracleGold/30 px-2 py-0.5 text-xs text-oracleGold;
+    @apply mt-0 shrink-0 text-xs text-[#7a8296];
   }
 
   .draw-table-panel {
@@ -160,20 +166,19 @@
   }
 
   .table-stage-hint {
-    @apply text-sm leading-5 text-[#bdb292];
+    @apply text-sm leading-5 text-[#a3a9b8];
   }
 
   .shuffle-button {
-    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-oracleGold/45 bg-oracleGold/10 px-3 py-2 text-xs text-paleGold transition hover:bg-oracleGold/20 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-md border border-white/15 bg-[#1a1e28] px-3 py-2 text-xs text-[#eef0f5] transition-colors hover:border-oracleGold/60 hover:bg-[#232936] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .shuffle-overlay {
-    @apply fixed inset-0 z-[70] flex items-center justify-center bg-[#080612]/80 px-5 backdrop-blur-sm;
-    background-image: radial-gradient(circle at 50% 42%, rgba(112, 67, 148, .32), transparent 34%), linear-gradient(135deg, rgba(9, 7, 19, .92), rgba(22, 13, 37, .84));
+    @apply fixed inset-0 z-[70] flex items-center justify-center bg-[#080a10]/85 px-5 backdrop-blur-sm;
   }
 
   .shuffle-overlay-content {
-    @apply relative flex w-full max-w-sm flex-col items-center gap-5 rounded-2xl border border-oracleGold/35 bg-[#100a1c]/85 px-6 py-7 shadow-[0_24px_80px_rgba(0,0,0,.5)];
+    @apply relative flex w-full max-w-sm flex-col items-center gap-5 rounded-xl border border-white/15 bg-[#11141c] px-6 py-7 shadow-[0_18px_48px_rgba(0,0,0,.28)];
   }
 
   .shuffle-overlay-cards {
@@ -181,9 +186,7 @@
   }
 
   .shuffle-overlay-card {
-    @apply absolute left-1/2 top-1/2 flex aspect-[2/3] w-16 items-center justify-center rounded-md border border-oracleGold/55 bg-[#211132] text-oracleGold shadow-[0_10px_20px_rgba(0,0,0,.3)];
-    background-image: radial-gradient(circle at 50% 50%, rgba(231, 202, 121, 0.18) 0 2px, transparent 2px), linear-gradient(135deg, #2a1642, #100918);
-    background-size: 16px 16px, auto;
+    @apply absolute left-1/2 top-1/2 flex aspect-[2/3] w-16 items-center justify-center rounded-md border border-oracleGold/55 bg-[#1a1e28] text-oracleGold shadow-[0_10px_20px_rgba(0,0,0,.3)];
     transform: translate(calc(-50% + var(--shuffle-offset, 0px)), calc(-50% + 8px)) rotate(var(--shuffle-angle, 0deg));
     animation: shuffle-card-motion 1.2s cubic-bezier(.22,.8,.28,1) var(--shuffle-delay, 0ms) infinite;
   }
@@ -198,7 +201,7 @@
   }
 
   .shuffle-overlay-caption {
-    @apply relative z-10 inline-flex items-center gap-2 rounded-full border border-oracleGold/30 bg-[#100a1c]/90 px-4 py-2 text-sm text-paleGold shadow-[0_8px_24px_rgba(0,0,0,.25)];
+    @apply relative z-10 inline-flex items-center gap-2 rounded-md border border-white/10 bg-[#1a1e28] px-4 py-2 text-sm text-[#eef0f5];
   }
 
   .drawn-card-grid {
@@ -222,7 +225,7 @@
   }
 
   .drawn-card-empty {
-    @apply flex aspect-[2/3] min-h-56 flex-col items-center justify-center gap-1 border border-dashed border-oracleGold/35 bg-black/15 text-[#9b906f];
+    @apply flex aspect-[2/3] min-h-56 flex-col items-center justify-center gap-1 border border-dashed border-white/15 bg-[#0b0d14] text-[#7a8296];
   }
 
   .drawn-card-revealed {
@@ -234,7 +237,7 @@
   }
 
   .manual-card-slot {
-    @apply flex w-full max-w-[280px] flex-col gap-3 rounded-md border border-oracleGold/20 bg-[#0d0817] p-4;
+    @apply flex w-full max-w-[280px] flex-col gap-3 rounded-lg border border-white/10 bg-[#11141c] p-4;
   }
 
   .manual-card-preview {
@@ -242,7 +245,7 @@
   }
 
   .manual-card-preview-empty {
-    @apply flex aspect-[2/3] items-center justify-center rounded-md border border-dashed border-oracleGold/25 bg-black/15 p-3 text-center text-xs leading-5 text-[#9b906f];
+    @apply flex aspect-[2/3] items-center justify-center rounded-md border border-dashed border-white/15 bg-[#0b0d14] p-3 text-center text-xs leading-5 text-[#7a8296];
   }
 
   .classic-card {
@@ -311,7 +314,7 @@
   }
 
   .classic-card-image-label {
-    @apply absolute inset-x-2 bottom-2 z-[3] flex flex-col items-center gap-0.5 rounded-sm bg-[#201328]/80 px-2 py-1 text-paleGold backdrop-blur-sm;
+    @apply absolute inset-x-2 bottom-2 z-[3] flex flex-col items-center gap-0.5 rounded-sm bg-[#11141c]/90 px-2 py-1 text-paleGold backdrop-blur-sm;
   }
 
   .classic-card-image-label span:first-child {
@@ -319,7 +322,7 @@
   }
 
   .classic-card-image-label span:last-child {
-    @apply text-[10px] tracking-[0.2em];
+    @apply text-[10px] tracking-[0.06em];
   }
 
   .classic-card-reversed .classic-card-image {
@@ -340,11 +343,11 @@
   }
 
   .deck-toolbar {
-    @apply flex items-center justify-between gap-3 border-y border-oracleGold/15 py-2 text-xs uppercase tracking-[0.12em] text-[#a99c74];
+    @apply flex items-center justify-between gap-3 border-y border-white/10 py-2 text-xs text-[#7a8296];
   }
 
   .deck-fan {
-    @apply flex min-h-44 w-full items-end justify-center overflow-hidden rounded-md border border-oracleGold/20 bg-[radial-gradient(ellipse_at_50%_100%,rgba(112,67,148,.22),transparent_64%),rgba(0,0,0,.18)] px-10 pb-4 pt-6;
+    @apply flex min-h-44 w-full items-end justify-center overflow-hidden rounded-lg border border-white/10 bg-[#11141c] px-10 pb-4 pt-6;
     isolation: isolate;
     touch-action: none;
   }
@@ -361,10 +364,8 @@
   }
 
   .deck-card-visual {
-    @apply pointer-events-none absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center justify-center overflow-hidden rounded-md border border-oracleGold/50 bg-[#211132] text-oracleGold shadow-[0_7px_15px_rgba(0,0,0,.24)] transition duration-200;
+    @apply pointer-events-none absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center justify-center overflow-hidden rounded-md border border-oracleGold/45 bg-[#1a1e28] text-oracleGold shadow-[0_7px_15px_rgba(0,0,0,.24)] transition-[border-color,background-color,box-shadow,transform] duration-150;
     width: var(--fan-card-width, 5rem);
-    background-image: radial-gradient(circle at 50% 50%, rgba(231, 202, 121, 0.16) 0 2px, transparent 2px), linear-gradient(135deg, #2a1642, #100918);
-    background-size: 18px 18px, auto;
   }
 
   .deck-card:hover {
@@ -387,15 +388,15 @@
   }
 
   .deck-card:hover .deck-card-visual {
-    @apply border-oracleGold bg-[#2a1642] text-paleGold;
+    @apply border-oracleGold bg-[#232936] text-paleGold;
     transform: translateY(-3px);
-    box-shadow: 0 20px 34px rgba(0, 0, 0, .46), 0 0 24px rgba(217, 183, 95, .15);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, .42);
   }
 
   .deck-card-touch-active .deck-card-visual {
-    @apply border-oracleGold bg-[#2a1642] text-paleGold;
+    @apply border-oracleGold bg-[#232936] text-paleGold;
     transform: translateY(-3px);
-    box-shadow: 0 20px 34px rgba(0, 0, 0, .46), 0 0 24px rgba(217, 183, 95, .15);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, .42);
   }
 
   .deck-fan-complete {
@@ -438,23 +439,23 @@
   }
 
   .deck-status {
-    @apply flex min-h-20 items-center justify-center gap-2 rounded border border-dashed border-oracleGold/25 text-sm text-[#bdb292];
+    @apply flex min-h-20 items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 text-sm text-[#a3a9b8];
   }
 
   .draw-question-panel {
-    @apply space-y-4 rounded-md border border-oracleGold/30 bg-oracleGold/10 p-4;
+    @apply space-y-4 rounded-lg border border-white/10 bg-[#1a1e28] p-5;
   }
 
   .reading-progress {
-    @apply text-xs leading-5 text-[#bdb292];
+    @apply text-xs leading-5 text-[#a3a9b8];
   }
 
   .orientation-button {
-    @apply rounded-md border border-oracleGold/20 bg-black/20 px-3 py-2 text-sm text-[#d8cda9] transition hover:border-oracleGold/60;
+    @apply rounded-md border border-white/10 bg-[#0b0d14] px-3 py-2 text-sm text-[#a3a9b8] transition-[border-color,background-color,color] hover:border-oracleGold/60 hover:bg-[#1a1e28] hover:text-[#eef0f5];
   }
 
   .orientation-active {
-    @apply border-oracleGold bg-oracleGold/15 text-paleGold;
+    @apply border-oracleGold bg-[#232936] text-[#eef0f5];
   }
 
   .error-box {
@@ -466,7 +467,7 @@
   }
 
   .result-text {
-    @apply leading-8 text-[#d8cda9];
+    @apply leading-8 text-[#c7cbd4];
   }
 
   .result-card-grid {
@@ -486,7 +487,7 @@
   }
 
   .result-card-position {
-    @apply block min-h-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-oracleGold;
+    @apply block min-h-5 text-[11px] font-medium tracking-[0.04em] text-oracleGold;
   }
 
   .result-card-grid .classic-card-image-label {
@@ -510,7 +511,7 @@
   }
 
   .result-structure-note {
-    @apply rounded-full border border-oracleGold/25 px-3 py-1 text-xs text-oracleGold;
+    @apply rounded-md border border-white/15 px-3 py-1 text-xs text-[#a3a9b8];
   }
 
   .result-structure-summary {
@@ -518,7 +519,7 @@
   }
 
   .result-structure-item {
-    @apply border-l border-oracleGold/35 pl-3;
+    @apply border-l border-white/15 pl-3;
   }
 
   .result-structure-label {
@@ -526,15 +527,15 @@
   }
 
   .result-structure-text {
-    @apply mt-2 text-sm leading-6 text-[#d8cda9];
+    @apply mt-2 text-sm leading-6 text-[#a3a9b8];
   }
 
   .result-structure-details {
-    @apply border-t border-oracleGold/15 pt-4 text-sm text-[#bdb292];
+    @apply border-t border-white/10 pt-4 text-sm text-[#a3a9b8];
   }
 
   .result-structure-details summary {
-    @apply cursor-pointer text-oracleGold transition hover:text-paleGold;
+    @apply cursor-pointer text-oracleGold transition-colors hover:text-paleGold;
   }
 
 }
@@ -590,7 +591,7 @@
   }
 
   .site-nav {
-    @apply absolute left-4 right-4 top-[calc(100%+0.5rem)] hidden flex-col items-stretch gap-1 rounded-xl border border-oracleGold/25 bg-[#0d0817]/95 p-2 shadow-[0_18px_38px_rgba(0,0,0,.45)];
+    @apply absolute left-4 right-4 top-[calc(100%+0.5rem)] hidden flex-col items-stretch gap-1 rounded-lg border border-white/10 bg-[#11141c] p-2 shadow-[0_16px_32px_rgba(0,0,0,.28)];
   }
 
   .site-nav-open {

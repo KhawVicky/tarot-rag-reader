@@ -80,3 +80,11 @@
 - `prompts/tarot_reader_system.zh.md` is still written in Chinese, and `backend/app/llm/gemini_client.py` also labels the user prompt in Chinese. The system instructions and request scaffolding should be English, while the generated user-facing JSON values should remain Simplified Chinese.
 - The existing multi-card instruction is directionally correct but does not enforce a checklist for every selected card, position and orientation inside `spread_synthesis`; the updated prompt will make that requirement explicit and keep the three structural analyses concise/non-repetitive.
 - Fixed in commit `105fbd9`: the system prompt and request scaffolding are English, while all user-facing JSON values remain Simplified Chinese. The backend now requires and backfills an integrated multi-card synthesis, and production renders all selected Rider–Waite cards with compact combined structure data. Render verification found 3 card images, 3 structure items, and a synthesis containing all selected cards.
+
+## Unslop visual audit (2026-11-03)
+
+- Applied the audit method from [heydamir/unslop](https://github.com/heydamir/unslop) (CC BY 4.0) to the current draw, manual-entry and result surfaces.
+- Existing slop signs: page-level purple/gold radial washes and a decorative grid in `AppShell`, glow shadows on the logo/deck hover, pill-shaped navigation and status controls, and wide uppercase English kicker labels.
+- Direction chosen: a quiet ink ramp for chrome, muted gold as the only accent, Rider–Waite cards and the active deck card as the rich moments, and a flat stacked-card mark as the signature.
+- Implemented in the frontend only. The actual card material gradients remain inside card faces because they represent the product content, while page backgrounds and chrome no longer carry hue gradients or colored glow.
+- `npm run build` passed after the pass; local Chrome could not load the isolated local dev server from the browser automation network, so visual browser verification of the unpushed local build is limited to the production audit plus compiled CSS/build checks.

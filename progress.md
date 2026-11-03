@@ -104,3 +104,10 @@
 - 已新增 `backend/tests/test_llm_integration.py`，并通过 5 个后端测试、Python 编译和前端 `npm run build`。
 - 已提交 `105fbd9` 并推送到 GitHub；Render 线上验证到 3 张实际 Rider–Waite 牌图、3 个结构摘要项和包含全部牌的综合解读。
 - 现有浏览器里的旧结果可能来自 `sessionStorage`，不会自动重新调用 LLM；要验证新 prompt，请刷新后重新洗牌/抽牌并重新点击解读。
+
+## 2026-11-03（unslop 视觉精修）
+
+- 按 `heydamir/unslop` 的 audit → direction → passes 方法审查了抽牌桌、手动填写页和结果页；确认主要问题是页面级紫色渐变/网格、发光阴影、过多胶囊边界、大写英文装饰标签和 sparkle logo tile。
+- 保留产品核心：扇形牌堆、触屏滑牌、hover 跳牌、2.4 秒洗牌遮罩、Rider–Waite 牌面、三张牌横向展示和综合解读顺序。
+- 已改为深墨色中性层级、哑金单一强调色、扁平牌组 logo、中文短标签、安静的 hairline 边框和更明确的 raised surface；牌面内部仍保留纸张/金属材质渐变。
+- `npm run build` 通过；相关后端回归测试通过（5 passed）。本轮代码尚未推送到 GitHub，线上页面仍是上一版，待用户明确要求发布后再部署。

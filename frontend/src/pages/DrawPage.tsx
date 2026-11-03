@@ -221,9 +221,9 @@ export default function DrawPage() {
     <section className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="section-kicker">Draw</p>
+          <p className="section-kicker">抽牌</p>
           <h1 className="font-display text-4xl text-paleGold sm:text-5xl">在牌桌上抽牌</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#bdb292]">先选择牌阵，再从完整牌堆中抽牌。牌面会按抽取顺序从左到右展开，方便看清每一张。</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#a3a9b8]">先选择牌阵，再从完整牌堆中抽牌。牌面会按抽取顺序从左到右展开，方便看清每一张。</p>
         </div>
         <Link className="text-sm text-oracleGold transition hover:text-paleGold" to="/reading">
           手动填写牌面 →
@@ -233,9 +233,9 @@ export default function DrawPage() {
       <div className="draw-page-layout">
         <section className="panel draw-spread-panel">
           <div>
-            <p className="section-kicker">Choose a spread</p>
+            <p className="section-kicker">选择牌阵</p>
             <h2 className="font-display text-2xl text-paleGold">选择牌阵</h2>
-            <p className="mt-2 text-sm leading-6 text-[#bdb292]">牌阵会决定需要抽取的张数与每张牌的位置。</p>
+            <p className="mt-2 text-sm leading-6 text-[#a3a9b8]">牌阵会决定需要抽取的张数与每张牌的位置。</p>
           </div>
 
           <div className="draw-spread-list" aria-label="选择牌阵">
@@ -260,7 +260,7 @@ export default function DrawPage() {
         <section className="panel draw-table-panel">
           <div className="table-stage-heading">
             <div>
-              <p className="section-kicker">The spread</p>
+              <p className="section-kicker">当前牌阵</p>
               <h2 className="font-display text-2xl text-paleGold">{selectedSpread?.name ?? "正在加载牌阵"}</h2>
               <p className="table-stage-hint">点击下方牌背，每次揭开一张牌。</p>
             </div>
@@ -351,9 +351,9 @@ export default function DrawPage() {
           {isComplete ? (
             <form className="draw-question-panel" onSubmit={submitReading}>
               <div>
-                <p className="section-kicker">Ask your question</p>
+                <p className="section-kicker">直接提问</p>
                 <h3 className="font-display text-2xl text-paleGold">直接提问</h3>
-                <p className="mt-2 text-sm leading-6 text-[#d8cda9]">牌已经准备好，直接在这里输入问题即可开始解读。</p>
+                <p className="mt-2 text-sm leading-6 text-[#c7cbd4]">牌已经准备好，直接在这里输入问题即可开始解读。</p>
               </div>
               <textarea
                 className="text-input min-h-28 resize-y"

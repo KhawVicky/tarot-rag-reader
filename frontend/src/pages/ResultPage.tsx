@@ -55,7 +55,7 @@ export default function ResultPage() {
       <section className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-5">
         <div className="panel text-center">
           <h1 className="font-display text-4xl text-paleGold">还没有解读结果</h1>
-          <p className="mt-4 text-[#d8cda9]">请先完成一次塔罗解读。</p>
+          <p className="mt-4 text-[#c7cbd4]">请先完成一次塔罗解读。</p>
           <Link className="gold-button mt-8 inline-flex" to="/reading">
             <ArrowLeft size={18} />
             返回解读
@@ -87,7 +87,7 @@ export default function ResultPage() {
       </Link>
 
       <div className="panel mb-6">
-        <p className="section-kicker">Result</p>
+        <p className="section-kicker">解读结果</p>
         <h1 className="font-display text-4xl text-paleGold">解读结果</h1>
         <div className="mt-6 grid gap-7 md:grid-cols-[minmax(150px,.62fr)_minmax(0,1.38fr)] md:items-start">
           <div>
@@ -110,7 +110,7 @@ export default function ResultPage() {
 
       <div className="space-y-5">
         <article className="panel">
-          <h2 className="result-title">【牌阵综合解读】</h2>
+          <h2 className="result-title">牌阵综合解读</h2>
           <div className="mt-3 space-y-3">
             {spreadSynthesis.split(/\n+/).filter(Boolean).map((paragraph, index) => (
               <p className="result-text" key={`牌阵综合解读-${index}`}>
@@ -124,7 +124,7 @@ export default function ResultPage() {
           <article className="panel result-structure-panel">
             <div className="result-structure-heading">
               <div>
-                <p className="section-kicker">Card structure</p>
+                <p className="section-kicker">牌面结构</p>
                 <h2 className="result-title">牌面结构</h2>
               </div>
               <span className="result-structure-note">互动 · 元素 · 数字</span>
@@ -155,7 +155,7 @@ export default function ResultPage() {
 
         {sections.map(([title, content]) => (
           <article className="panel" key={title}>
-            <h2 className="result-title">【{title}】</h2>
+            <h2 className="result-title">{title}</h2>
             <div className="mt-3 space-y-3">
               {content.split(/\n+/).filter(Boolean).map((paragraph, index) => (
                 <p className="result-text" key={`${title}-${index}`}>
