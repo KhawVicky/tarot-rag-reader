@@ -47,3 +47,12 @@ def test_tarot_catalog_contains_required_rag_fields():
         assert isinstance(card["keywords"], list)
         assert card["keywords"]
 
+
+def test_card_meanings_are_specific_and_distinguish_reversals():
+    cards = {card["card_name"]: card for card in load_cards()}
+    assert len({card["upright_meaning"] for card in cards.values()}) == 78
+    assert len({card["reversed_meaning"] for card in cards.values()}) == 78
+    assert "难以下决定" in cards["宝剑二"]["upright_meaning"]
+    assert "僵局可能开始松动" in cards["宝剑二"]["reversed_meaning"]
+    assert "练习" in cards["星币八"]["upright_meaning"]
+

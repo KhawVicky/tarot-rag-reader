@@ -4,13 +4,21 @@ import { Link } from "react-router-dom";
 
 import TarotCardFace from "../components/TarotCardFace";
 import { fetchCards } from "../api";
-import type { CardCatalogItem, ReadingResponse } from "../types";
+import type { CardCatalogItem, ReadingResponse, SpreadType } from "../types";
+
+const SPREAD_LABELS: Record<SpreadType, string> = {
+  single: "单张牌",
+  three_cards: "三张牌",
+  past_present_future: "过去 / 现在 / 未来",
+  situation_challenge_advice: "现状 / 挑战 / 建议",
+};
 
 export default function ResultPage() {
   const [reading, setReading] = useState<ReadingResponse | null>(null);
   const [cardsCatalog, setCardsCatalog] = useState<CardCatalogItem[]>([]);
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
     const raw = sessionStorage.getItem("latestReading");
     if (!raw) return;
 
@@ -54,16 +62,12 @@ export default function ResultPage() {
   }
 
   const legacySynthesis = reading.result.single_card_analysis?.filter(Boolean).join("\n\n") ?? "";
-  const spreadSynthesis = reading.result.spread_synthesis?.trim() || legacySynthesis || reading.result.card_interaction;
+  const spreadSynthesis = reading.result.spread_synthesis?.trim() || legacySynthesis || reading.result.card_interaction || "";
   const structuralInsights = [
     ["牌组互动", reading.result.card_interaction],
     ["元素节奏", reading.result.element_analysis],
     ["数字线索", reading.result.numerology_analysis],
     ["整体讯息", reading.result.overall_message],
-  ].filter(([, content]) => Boolean(content?.trim())) as Array<[string, string]>;
-  const sections: Array<[string, string]> = [
-    ["问题解答", reading.result.direct_answer],
-    ["建议", reading.result.advice],
   ].filter(([, content]) => Boolean(content?.trim())) as Array<[string, string]>;
   const cardGridClass = reading.cards.length === 1 ? "result-card-grid-single" : "result-card-grid-three";
   const returnPath = reading.reading_source === "manual" ? "/reading" : "/";
@@ -75,12 +79,17 @@ export default function ResultPage() {
         重新解读
       </Link>
 
-      <div className="panel mb-6">
-        <p className="section-kicker">解读结果</p>
-        <h1 className="font-display text-4xl text-paleGold">解读结果</h1>
-        <div className="mt-6">
+      <div className="panel result-overview mb-6">
+        <div className="result-overview-heading">
+          <div>
+            <p className="section-kicker">本次牌阵 · {SPREAD_LABELS[reading.spread_type] ?? "塔罗解读"}</p>
+            <h1 className="font-display text-4xl text-paleGold">解读结果</h1>
+          </div>
+          <span aria-hidden="true" className="result-seal">✦</span>
+        </div>
+        <div className="result-stage">
           <div className="result-cards">
-            <h2 className="result-title text-center">抽到的牌</h2>
+            <h2 className="result-stage-title">你的牌面</h2>
             <div className={`result-card-grid ${cardGridClass} mt-4`}>
               {reading.cards.map((card, index) => (
                 <div className="result-card-item" key={`${card.card_name}-${card.orientation}-${index}`}>
@@ -90,38 +99,60 @@ export default function ResultPage() {
               ))}
             </div>
           </div>
-          <div className="result-question">
-            <h2 className="result-title">问题</h2>
-            <p className="result-text mt-2">{reading.question}</p>
-          </div>
+        </div>
+        <div className="result-question">
+          <h2 className="result-question-label">你想问的是</h2>
+          <p className="result-question-text">{reading.question}</p>
         </div>
       </div>
 
       <div className="space-y-5">
         {reading.result.reading_notice && <p className="error-box" role="status">{reading.result.reading_notice}</p>}
-        <article className="panel">
-          <h2 className="result-title">牌阵综合解读</h2>
-          <div className="mt-3 space-y-3">
-            {spreadSynthesis.split(/\n+/).filter(Boolean).map((paragraph, index) => (
-              <p className="result-text" key={`牌阵综合解读-${index}`}>
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </article>
-
-        {sections.map(([title, content]) => (
-          <article className="panel" key={title}>
-            <h2 className="result-title">{title}</h2>
+        {reading.result.direct_answer?.trim() && (
+          <article className="panel result-answer">
+            <div className="result-reading-heading">
+              <div>
+                <p className="section-kicker">给你的回应</p>
+                <h2 className="result-title">问题解答</h2>
+              </div>
+              <span aria-hidden="true" className="result-heading-ornament">✧</span>
+            </div>
             <div className="mt-3 space-y-3">
-              {content.split(/\n+/).filter(Boolean).map((paragraph, index) => (
-                <p className="result-text" key={`${title}-${index}`}>
+              {reading.result.direct_answer.split(/\n+/).filter(Boolean).map((paragraph, index) => (
+                <p className="result-answer-text" key={`问题解答-${index}`}>
                   {paragraph}
                 </p>
               ))}
             </div>
           </article>
-        ))}
+        )}
+
+        {spreadSynthesis && (
+          <article className="panel result-reading-panel">
+            <p className="section-kicker">牌面之间</p>
+            <h2 className="result-title">牌阵综合解读</h2>
+            <div className="result-reading-copy">
+              {spreadSynthesis.split(/\n+/).filter(Boolean).map((paragraph, index) => (
+                <p className="result-text" key={`牌阵综合解读-${index}`}>{paragraph}</p>
+              ))}
+            </div>
+          </article>
+        )}
+
+        {reading.result.advice?.trim() && (
+          <article className="panel result-advice">
+            <span aria-hidden="true" className="result-advice-mark">✦</span>
+            <div>
+              <p className="section-kicker">把启示带回生活</p>
+              <h2 className="result-title">接下来可以做的事</h2>
+              <div className="result-reading-copy">
+                {reading.result.advice.split(/\n+/).filter(Boolean).map((paragraph, index) => (
+                  <p className="result-text" key={`建议-${index}`}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+          </article>
+        )}
 
         {structuralInsights.length > 0 && (
           <details className="panel text-sm text-[#b8aa9a]">

@@ -1,8 +1,11 @@
-import { Loader2, Plus, Trash2 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Plus, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { createReading, fetchCards, fetchSpreads } from "../api";
+import PageIntro from "../components/PageIntro";
+import QuestionForm from "../components/QuestionForm";
+import SpreadSelector from "../components/SpreadSelector";
 import TarotCardFace from "../components/TarotCardFace";
 import type { CardCatalogItem, DrawnCard, Spread, SpreadType } from "../types";
 
@@ -80,8 +83,7 @@ export default function ReadingPage() {
     setCards((current) => current.filter((_, cardIndex) => cardIndex !== index));
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function submit(trimmedQuestion: string) {
     setError("");
     if (cards.length !== requiredCount) {
       setError(`当前牌阵需要 ${requiredCount} 张牌。`);
@@ -93,7 +95,7 @@ export default function ReadingPage() {
     }
     setLoading(true);
     try {
-      const response = await createReading(question, spreadType, cards);
+      const response = await createReading(trimmedQuestion, spreadType, cards);
       sessionStorage.setItem("latestReading", JSON.stringify({ ...response, reading_source: "manual" }));
       navigate("/result");
     } catch (err) {
@@ -105,65 +107,41 @@ export default function ReadingPage() {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="section-kicker">手动填写</p>
-          <h1 className="font-display text-4xl text-paleGold sm:text-5xl">填写解读</h1>
-          <p className="mt-3 text-sm text-[#b8aa9a]">手动指定牌面与正逆位，再输入你的问题。</p>
-        </div>
-        <Link className="text-sm text-oracleGold transition hover:text-paleGold" to="/draw">
-          去抽牌桌 →
-        </Link>
-      </div>
+      <PageIntro
+        label="手动填写"
+        title="手动填写牌面"
+        description="先选择牌阵，再填写每个位置的牌面与正逆位，然后输入你的问题。"
+        linkText="去抽牌桌"
+        linkTo="/draw"
+      />
 
       <div className="draw-page-layout">
-        <section className="panel draw-spread-panel">
-          <div>
-            <p className="section-kicker">选择牌阵</p>
-            <h2 className="font-display text-2xl text-paleGold">选择牌阵</h2>
-            <p className="mt-2 text-sm leading-6 text-[#b8aa9a]">牌阵会决定需要填写的张数与每张牌的位置。</p>
-          </div>
+        <SpreadSelector
+          spreads={spreads}
+          selected={spreadType}
+          description="牌阵会决定需要填写的张数与每张牌的位置。"
+          onChange={changeSpread}
+        />
 
-          <div className="draw-spread-list" aria-label="选择牌阵">
-            {spreads.map((spread) => (
-              <button
-                aria-pressed={spreadType === spread.id}
-                className={`choice-card draw-spread-option ${spreadType === spread.id ? "choice-card-active" : ""}`}
-                key={spread.id}
-                onClick={() => changeSpread(spread.id)}
-                type="button"
-              >
-                <span className="spread-glyph" aria-hidden="true">
-                  {spread.positions.map((position) => <i key={position} />)}
-                </span>
-                <div className="flex items-center justify-between gap-3">
-                  <strong>{spread.name}</strong>
-                  <span className="draw-spread-count">{spread.positions.length} 张</span>
-                </div>
-                <span>{spread.description}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <form className="panel draw-table-panel" onSubmit={submit}>
+        <section className="panel draw-table-panel manual-table-panel">
           <div className="table-stage-heading">
             <div>
               <p className="section-kicker">当前牌阵</p>
               <h2 className="font-display text-2xl text-paleGold">{selectedSpread?.name ?? "正在加载牌阵"}</h2>
               <p className="table-stage-hint">横向填写每个位置的牌面与正逆位。</p>
             </div>
-            <button className="icon-button" disabled={cards.length >= requiredCount} onClick={addCard} title="新增牌" type="button">
-              <Plus size={18} />
+            <button className="shuffle-button" disabled={cards.length >= requiredCount} onClick={addCard} type="button">
+              <Plus size={15} />
+              新增牌
             </button>
           </div>
 
-          <div className="manual-card-grid">
+          <div className={`manual-card-grid ${requiredCount === 1 ? "manual-card-grid-single" : "manual-card-grid-three"}`}>
             {cards.map((card, index) => (
               <div className="manual-card-slot" key={`${card.position}-${index}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm text-oracleGold">{card.position}</span>
-                  <button className="ghost-button" onClick={() => removeCard(index)} title="删除" type="button">
+                <div className="manual-card-heading">
+                  <span>{card.position}</span>
+                  <button aria-label={`删除${card.position ?? `第 ${index + 1} 张`}`} className="ghost-button" onClick={() => removeCard(index)} title="删除" type="button">
                     <Trash2 size={16} />
                   </button>
                 </div>
@@ -171,10 +149,13 @@ export default function ReadingPage() {
                   {card.card_name ? (
                     <TarotCardFace key={card.card_name} card={card} details={cardDetailsByName.get(card.card_name)} />
                   ) : (
-                    <div className="manual-card-preview-empty">选择牌名后显示牌面</div>
+                    <div className="manual-card-preview-empty">
+                      <span className="drawn-card-plus">＋</span>
+                      <span>选择牌名</span>
+                    </div>
                   )}
                 </div>
-                <select className="text-input" value={card.card_name} onChange={(event) => updateCard(index, { card_name: event.target.value })}>
+                <select aria-label={`${card.position ?? `第 ${index + 1} 张`}牌名`} className="text-input manual-card-select" value={card.card_name} onChange={(event) => updateCard(index, { card_name: event.target.value })}>
                   <option value="">选择牌名</option>
                   {cardsCatalog
                     .filter((item) => !cards.some((selected) => selected.card_name === item.card_name) || item.card_name === card.card_name)
@@ -190,6 +171,8 @@ export default function ReadingPage() {
                     ["reversed", "逆位"],
                   ].map(([value, label]) => (
                     <button
+                      aria-label={`${card.position ?? `第 ${index + 1} 张`}${label}`}
+                      aria-pressed={card.orientation === value}
                       className={`orientation-button ${card.orientation === value ? "orientation-active" : ""}`}
                       key={value}
                       onClick={() => updateCard(index, { orientation: value as DrawnCard["orientation"] })}
@@ -203,27 +186,17 @@ export default function ReadingPage() {
             ))}
           </div>
 
-          <div className="draw-question-panel">
-            <label className="block">
-              <span className="field-label">问题</span>
-              <textarea
-                className="text-input min-h-28 resize-y"
-                placeholder="例如：这段感情未来如何？"
-                required
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-              />
-            </label>
-          </div>
-
           {error ? <div className="error-box">{error}</div> : null}
 
-          <button className="gold-button justify-center self-start" disabled={loading} type="submit">
-            {loading ? <Loader2 className="animate-spin" size={18} /> : null}
-            {loading ? "生成中" : "开始解读"}
-          </button>
-          {loading ? <p className="reading-progress" role="status">正在整理牌面并生成综合解读，网络较慢时会自动结束等待。</p> : null}
-        </form>
+          <QuestionForm
+            question={question}
+            onQuestionChange={setQuestion}
+            onSubmit={submit}
+            onAttempt={() => setError("")}
+            loading={loading}
+            description="选择牌面后，直接在这里输入问题即可开始解读。"
+          />
+        </section>
       </div>
     </section>
   );

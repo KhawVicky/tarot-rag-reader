@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from app.models import DrawnCard
 from app.rag.chunking import KnowledgeChunk
 from app.rag import vector_store
@@ -42,3 +44,59 @@ def test_small_limit_distributes_card_context_before_extra_detail(monkeypatch):
     monkeypatch.setattr(vector_store, "build_knowledge_chunks", lambda: chunks)
     contexts = vector_store.retrieve_contexts("关系如何", "三张牌", cards, limit=2)
     assert [context.metadata["card_name"] for context in contexts] == ["太阳", "月亮"]
+
+
+def test_catalog_context_only_includes_the_drawn_orientation(monkeypatch):
+    card = DrawnCard(card_name="宝剑二", orientation="reversed")
+    chunks = [_chunk("swords:orientation", "宝剑二 正位：犹豫。 逆位：僵局松动。", source="tarot_card_catalog", card_name=card.card_name, section="orientation")]
+    monkeypatch.setattr(vector_store, "build_knowledge_chunks", lambda: chunks)
+    monkeypatch.setattr(vector_store, "get_settings", lambda: SimpleNamespace(tarot_source_text=""))
+
+    contexts = vector_store.retrieve_contexts("关系如何", "单张牌", [card])
+    assert contexts[0].content == "宝剑二 逆位：僵局松动。"
+
+
+def test_traditional_source_uses_correct_card_sections_and_orientations(monkeypatch, tmp_path):
+    cards = [
+        DrawnCard(card_name="圣杯二", orientation="upright"),
+        DrawnCard(card_name="宝剑二", orientation="reversed"),
+        DrawnCard(card_name="星币八", orientation="upright"),
+    ]
+    source = tmp_path / "source.txt"
+    source.write_text(
+        "聖杯二\nTWO of CUPS\n★牌義推演\n正位：平等合作。\n★逆位解析\n逆位：關係失衡。\n"
+        "寶劍二\nTWO of SWORDS\n★牌義推演\n正位：尚未決定。\n★逆位解析\n逆位：打破僵局。\n"
+        "錢幣八\nEIGHT of PENTACLES\n★牌義推演\n正位：專心學習技能。\n★逆位解析\n逆位：缺乏專注。\n"
+        "◎ 注意相似牌與相反牌\n比較相似與對立的訊息。\n"
+        "◎ 將所有的牌結合成一個故事\n把所有牌結合起來。\n",
+        encoding="utf-8",
+    )
+    chunks = [
+        _chunk(f"{card.card_name}:{section}", f"{card.card_name} {section}", source="tarot_card_catalog", card_name=card.card_name, section=section)
+        for card in cards for section in ("general", "orientation", "symbolic_links")
+    ]
+    chunks.append(_chunk("source", source.read_text(encoding="utf-8"), source="tarot_source_text", file_name=source.name))
+    monkeypatch.setattr(vector_store, "build_knowledge_chunks", lambda: chunks)
+    monkeypatch.setattr(vector_store, "get_settings", lambda: SimpleNamespace(tarot_source_text=str(source)))
+
+    contexts = vector_store.retrieve_contexts("工作上的关系如何", "三张牌", cards)
+    sources = {c.metadata["source_card_name"]: c for c in contexts if c.metadata.get("section") == "card_specific"}
+    assert set(sources) == {card.card_name for card in cards}
+    assert "平等合作" in sources["圣杯二"].content and "關係失衡" not in sources["圣杯二"].content
+    assert "打破僵局" in sources["宝剑二"].content and "尚未決定" not in sources["宝剑二"].content
+    assert "專心學習技能" in sources["星币八"].content
+    assert any(c.metadata.get("section") == "interpretation_method" for c in contexts)
+
+
+def test_unrelated_source_is_not_sent_just_because_question_words_overlap(monkeypatch):
+    card = DrawnCard(card_name="太阳", orientation="upright")
+    chunks = [
+        _chunk(f"sun:{section}", "太阳", source="tarot_card_catalog", card_name="太阳", section=section)
+        for section in ("orientation", "general", "symbolic_links")
+    ]
+    chunks.append(_chunk("unrelated", "工作关系中的月亮可能令人犹豫。", source="tarot_source_text"))
+    monkeypatch.setattr(vector_store, "build_knowledge_chunks", lambda: chunks)
+    monkeypatch.setattr(vector_store, "get_settings", lambda: SimpleNamespace(tarot_source_text=""))
+
+    contexts = vector_store.retrieve_contexts("工作关系如何", "单张牌", [card])
+    assert all(c.source != "tarot_source_text" for c in contexts)

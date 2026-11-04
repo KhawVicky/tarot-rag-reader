@@ -1,7 +1,10 @@
-import { ArrowRight, Loader2, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent, type TouchEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Loader2, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type TouchEvent } from "react";
+import { useNavigate } from "react-router-dom";
 
+import PageIntro from "../components/PageIntro";
+import QuestionForm from "../components/QuestionForm";
+import SpreadSelector from "../components/SpreadSelector";
 import TarotCardFace from "../components/TarotCardFace";
 import { createReading, fetchCards, fetchDeck, fetchSpreads } from "../api";
 import type { CardCatalogItem, DrawnCard, Spread, SpreadType } from "../types";
@@ -196,18 +199,13 @@ export default function DrawPage() {
     setTouchActiveIndex(null);
   }
 
-  async function submitReading(event: FormEvent) {
-    event.preventDefault();
+  async function submitReading(trimmedQuestion: string) {
     setError("");
     if (!isComplete) return;
-    if (!question.trim()) {
-      setError("请输入你的问题。");
-      return;
-    }
 
     setReadingLoading(true);
     try {
-      const response = await createReading(question.trim(), spreadType, cards);
+      const response = await createReading(trimmedQuestion, spreadType, cards);
       sessionStorage.setItem("latestReading", JSON.stringify({ ...response, reading_source: "draw" }));
       navigate("/result");
     } catch (err) {
@@ -219,54 +217,21 @@ export default function DrawPage() {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
-      <div className="draw-intro mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <svg aria-hidden="true" className="draw-intro-ornament" viewBox="0 0 240 240" fill="none">
-          <circle cx="120" cy="120" r="87" />
-          <circle cx="120" cy="120" r="72" strokeDasharray="2 7" />
-          <path d="M120 13v24M120 203v24M13 120h24M203 120h24M44 44l17 17M179 179l17 17M196 44l-17 17M61 179l-17 17" />
-          <path d="M139 65a54 54 0 1 0 38 81A49 49 0 0 1 139 65Z" />
-          <path d="m120 86 4 23 23 4-23 4-4 23-4-23-23-4 23-4 4-23Z" />
-          <circle cx="164" cy="76" r="3" fill="currentColor" stroke="none" />
-        </svg>
-        <div>
-          <p className="section-kicker">抽牌</p>
-          <h1 className="font-display text-4xl text-paleGold sm:text-5xl">在牌桌上抽牌</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#b8aa9a]">先选择牌阵，再从完整牌堆中抽牌。牌面会按抽取顺序从左到右展开，方便看清每一张。</p>
-        </div>
-        <Link className="text-sm text-oracleGold transition hover:text-paleGold" to="/reading">
-          手动填写牌面 →
-        </Link>
-      </div>
+      <PageIntro
+        label="抽牌"
+        title="在牌桌上抽牌"
+        description="先选择牌阵，再从完整牌堆中抽牌。牌面会按抽取顺序从左到右展开，方便看清每一张。"
+        linkText="手动填写牌面"
+        linkTo="/reading"
+      />
 
       <div className="draw-page-layout">
-        <section className="panel draw-spread-panel">
-          <div>
-            <p className="section-kicker">选择牌阵</p>
-            <h2 className="font-display text-2xl text-paleGold">选择牌阵</h2>
-            <p className="mt-2 text-sm leading-6 text-[#b8aa9a]">牌阵会决定需要抽取的张数与每张牌的位置。</p>
-          </div>
-
-          <div className="draw-spread-list" aria-label="选择牌阵">
-            {spreads.map((spread) => (
-              <button
-                aria-pressed={spreadType === spread.id}
-                className={`choice-card draw-spread-option ${spreadType === spread.id ? "choice-card-active" : ""}`}
-                key={spread.id}
-                onClick={() => changeSpread(spread.id)}
-                type="button"
-              >
-                <span className="spread-glyph" aria-hidden="true">
-                  {spread.positions.map((position) => <i key={position} />)}
-                </span>
-                <div className="flex items-center justify-between gap-3">
-                  <strong>{spread.name}</strong>
-                  <span className="draw-spread-count">{spread.positions.length} 张</span>
-                </div>
-                <span>{spread.description}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        <SpreadSelector
+          spreads={spreads}
+          selected={spreadType}
+          description="牌阵会决定需要抽取的张数与每张牌的位置。"
+          onChange={changeSpread}
+        />
 
         <section className="panel draw-table-panel">
           <div className="table-stage-heading">
@@ -360,26 +325,14 @@ export default function DrawPage() {
           {error ? <div className="error-box">{error}</div> : null}
 
           {isComplete ? (
-            <form className="draw-question-panel" onSubmit={submitReading}>
-              <div>
-                <p className="section-kicker">直接提问</p>
-                <h3 className="font-display text-2xl text-paleGold">直接提问</h3>
-                <p className="mt-2 text-sm leading-6 text-[#d8cbbb]">牌已经准备好，直接在这里输入问题即可开始解读。</p>
-              </div>
-              <textarea
-                className="text-input min-h-28 resize-y"
-                placeholder="例如：这段感情未来如何？"
-                required
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-              />
-              <button className="gold-button justify-center self-start" disabled={readingLoading} type="submit">
-                {readingLoading ? <Loader2 className="animate-spin" size={18} /> : null}
-                {readingLoading ? "生成中" : "开始解读"}
-                {!readingLoading ? <ArrowRight size={18} /> : null}
-              </button>
-              {readingLoading ? <p className="reading-progress" role="status">正在整理牌面并生成综合解读，网络较慢时会自动结束等待。</p> : null}
-            </form>
+            <QuestionForm
+              question={question}
+              onQuestionChange={setQuestion}
+              onSubmit={submitReading}
+              onAttempt={() => setError("")}
+              loading={readingLoading}
+              description="牌已经准备好，直接在这里输入问题即可开始解读。"
+            />
           ) : null}
         </section>
       </div>
