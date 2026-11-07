@@ -5,7 +5,7 @@
 - 为抽牌与手动填写加入后台自动保存；记录问题、牌阵名称与类型、每张牌的牌位/正逆位、完整 Rider–Waite 牌库释义、LLM 完整解读，以及本次检索到的资料片段和 metadata。
 - 新增 Neon PostgreSQL 存储模块，首次读写时自动创建 `tarot_readings` 表与按匿名身份/时间排序的索引；记录以 JSONB 保存完整释义结构。
 - 浏览器生成 256 位随机匿名密钥并存入 `localStorage`，请求通过 `X-Anonymous-User` 发送；数据库仅保存其 SHA-256 哈希。历史 API 以该哈希限制读取范围，没有登录、姓名字段或保存确认提示。
-- 新增 `/records` 个人记录页与 Header 菜单入口；记录可展开查看牌面、按正逆位显示的牌义、完整牌库说明、问题回应、综合解读、建议和检索来源，支持逐页载入较早记录。
+- 新增 `/records` 个人记录页与 Header 菜单入口，支持逐页载入较早记录；列表先显示摘要，点击后以结果页版式查看问题、牌阵/牌面、问题回应、综合解读和建议，不用下拉折叠，也不显示“查看本次参考”。完整牌义和检索片段仍保存在数据库。
 - 新增 `psycopg[binary]==3.3.8`、`DATABASE_URL` 示例配置及 Render API 服务变量声明；README 说明 Neon 配置和浏览器身份范围。
 - 验证：`npm run build` 通过；Python `py_compile` 与 FastAPI 模块导入通过，路由表包含 `/api/records`。没有运行单元测试。生产打包保留现有的 Three.js 洗牌场景 chunk 大于 500 kB 提示。
 - Neon 免费项目已在 Singapore 创建，连接池 `DATABASE_URL` 已配置在 Render `tarot-api`。保存变量触发的首次重建仍使用当时 GitHub 上的旧版本 `8a75aa0`；本次源码发布加入记录功能。真实读写仍待线上首次解读后确认。

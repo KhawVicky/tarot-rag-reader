@@ -881,121 +881,52 @@
     @apply grid gap-4;
   }
 
-  .record-entry {
-    @apply p-4 sm:p-6;
+  .record-list-item {
+    @apply flex w-full items-center justify-between gap-4 text-left transition-[border-color,background-color];
   }
 
-  .record-summary {
-    @apply cursor-pointer list-none;
+  .record-list-item:hover {
+    border-color: rgba(201, 168, 106, .42);
+    background-color: #2a2022;
   }
 
-  .record-summary::-webkit-details-marker {
-    display: none;
+  .record-list-item:focus-visible {
+    outline: 2px solid rgba(201, 168, 106, .72);
+    outline-offset: 3px;
   }
 
-  .record-summary-heading {
-    @apply flex items-start justify-between gap-4;
+  .record-list-copy {
+    @apply grid min-w-0 gap-1;
   }
 
-  .record-summary-heading .section-kicker {
+  .record-list-copy .section-kicker {
     @apply leading-5;
+    overflow-wrap: anywhere;
   }
 
-  .record-question {
+  .record-list-question {
     @apply font-display text-xl leading-8 text-paleGold sm:text-2xl;
     overflow-wrap: anywhere;
   }
 
-  .record-chevron {
-    @apply mt-1 shrink-0 text-oracleGold transition-transform duration-200;
+  .record-list-cards {
+    @apply mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 text-[#b8aa9a] sm:text-sm;
   }
 
-  .record-entry[open] .record-chevron {
-    transform: rotate(180deg);
+  .record-list-arrow {
+    @apply shrink-0 text-oracleGold transition-transform duration-200;
   }
 
-  .record-card-chips {
-    @apply mt-4 flex flex-wrap gap-2;
+  .record-list-item:hover .record-list-arrow {
+    transform: translate(2px, -2px);
   }
 
-  .record-card-chip {
-    @apply border border-white/10 bg-[#171114]/70 px-3 py-1.5 text-xs text-[#d8cbbb];
-    border-radius: 5px;
+  .reading-result-content-record {
+    @apply grid gap-5;
   }
 
-  .record-detail {
-    @apply mt-5 border-t border-white/10 pt-5;
-  }
-
-  .record-card-grid {
-    @apply grid items-start justify-center gap-3 sm:gap-5;
-  }
-
-  .record-card-grid-single {
-    grid-template-columns: minmax(0, 190px);
-  }
-
-  .record-card-grid-three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .record-card {
-    @apply min-w-0 space-y-3;
-  }
-
-  .record-card-position {
-    @apply text-center text-xs text-oracleGold;
-  }
-
-  .record-card-meaning {
-    @apply text-sm leading-6 text-paleGold;
-    overflow-wrap: anywhere;
-  }
-
-  .record-subdetails {
-    @apply border-t border-white/10 pt-3 text-sm text-[#b8aa9a];
-  }
-
-  .record-subdetails > summary {
-    @apply cursor-pointer text-oracleGold transition-colors hover:text-paleGold;
-  }
-
-  .record-meanings-list {
-    @apply mt-3 space-y-3;
-  }
-
-  .record-meanings-list dt,
-  .record-reading-section h3 {
-    @apply text-sm font-semibold text-paleGold;
-  }
-
-  .record-meanings-list dd {
-    @apply mt-1 text-sm leading-6 text-[#b8aa9a];
-    overflow-wrap: anywhere;
-  }
-
-  .record-reading-content,
-  .record-reading-sections {
-    @apply mt-6 grid gap-4;
-  }
-
-  .record-reading-section {
-    @apply border-l border-oracleGold/35 pl-4;
-  }
-
-  .record-long-text {
-    @apply mt-2 whitespace-pre-line text-sm leading-7 text-[#d8cbbb];
-    overflow-wrap: anywhere;
-  }
-
-  .record-context-source {
-    @apply mt-1 text-[11px] text-[#918577];
-    overflow-wrap: anywhere;
-  }
-
-  .record-insights,
-  .record-contexts {
-    @apply mt-1;
+  .reading-result-content-record .result-overview {
+    margin-bottom: 0;
   }
 
   .record-empty-state {
@@ -1248,30 +1179,6 @@
     font-size: .44rem;
   }
 
-  .record-card-grid {
-    gap: .5rem;
-  }
-
-  .record-card-meaning,
-  .record-meanings-list dd,
-  .record-long-text {
-    font-size: .78rem;
-    line-height: 1.55rem;
-  }
-
-  .record-card .classic-card-image-label {
-    inset-inline: .2rem;
-    bottom: .2rem;
-    padding: .15rem .2rem;
-  }
-
-  .record-card .classic-card-image-label span:first-child {
-    font-size: .58rem;
-  }
-
-  .record-card .classic-card-image-label span:last-child {
-    font-size: .44rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
