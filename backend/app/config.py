@@ -8,6 +8,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
+    database_url: str = ""
     gemini_api_key: str = ""
     google_api_key: str = ""
     gemini_chat_model: str = "gemini-3.8-flash"

@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 Orientation = Literal["upright", "reversed"]
 SpreadType = Literal["single", "three_cards", "past_present_future", "situation_challenge_advice"]
+ReadingSource = Literal["draw", "manual"]
 
 
 class Spread(BaseModel):
@@ -33,6 +34,7 @@ class ReadingRequest(BaseModel):
     question: str = Field(min_length=2, max_length=500)
     spread_type: SpreadType
     cards: list[DrawnCard] = Field(min_length=1, max_length=3)
+    reading_source: ReadingSource = "draw"
 
     @field_validator("question")
     @classmethod
@@ -68,7 +70,9 @@ class ReadingResult(BaseModel):
 class ReadingResponse(BaseModel):
     question: str
     spread_type: SpreadType
+    reading_source: ReadingSource = "draw"
     cards: list[DrawnCard]
     retrieved_contexts: list[RetrievedContext]
     result: ReadingResult
+    record_id: int | None = None
 

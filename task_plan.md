@@ -280,3 +280,33 @@
 - 去除 logo sparkle tile 与发光阴影，改用扁平牌组图标；导航、面板、计数与按钮统一为非胶囊的 6–12px 半径。
 - 将英文大写装饰标签改为中文短标签，降低 tracking，统一次级文本颜色和间距节奏。
 - 保留并简化洗牌遮罩、触屏滑牌和 hover 跳牌的核心反馈，不改变抽牌、手动填写和结果数据流。
+
+## Neon 匿名记录与个人历史页（2026-11-07）
+
+### Goal
+
+自动把抽牌/手动解读的完整信息保存至 Neon PostgreSQL，并让每个匿名浏览器只查看自己的记录，不显示登录或保存确认流程。
+
+### Phases
+
+- [complete] Phase 35: 增加 Neon PostgreSQL 存储、匿名 owner 隔离与自动保存/查询 API
+- [complete] Phase 36: 新增个人记录页、导航入口与记录详情（牌面、牌义、牌阵及完整解读）
+- [complete] Phase 37: 更新配置与项目文档，运行构建/语法检查并记录 Neon 部署配置状态
+- [in progress] Phase 38: 发布本次源码并验证 Render 的 Neon 记录读取；真实自动保存尚未用成功解读请求验证。
+
+### Decisions
+
+- 匿名身份按浏览器配置文件生成随机密钥；同一浏览器可跨页面和重启查阅，清理站点数据或换设备后无法恢复旧记录。
+- 后端只将匿名密钥的 SHA-256 哈希作为 owner key 存库，API 返回当前 owner 的记录。
+- Neon `DATABASE_URL` 只配置在 FastAPI 服务，前端不接触数据库凭据。
+- 解读成功后自动写入，不询问是否保存；数据库暂不可用时保留解读响应并由后端日志记录存储错误。
+- Neon `DATABASE_URL` 已配置在 Render `tarot-api`；数据库凭据没有保存到源码或仓库。
+
+### Implementation and verification
+
+- [complete] `backend/app/storage.py` adds idempotent Neon table/index creation, full JSONB reading persistence, cursor-based history reads, and server-side SHA-256 ownership-key hashing.
+- [complete] Both draw and manual reading flows automatically attach the same persistent browser key; the result page behavior remains unchanged.
+- [complete] `/records` and the shared header menu show only the requesting browser's history, including card faces, orientation-specific meaning, full card catalog meanings, full reading output, retrieved source contexts, and pagination.
+- [complete] Added the `psycopg[binary]==3.3.8` backend dependency, `DATABASE_URL` configuration template/Render Blueprint entry, and Neon setup notes in README.
+- [complete] `npm run build`, Python compilation, and FastAPI route import succeeded. The build retains the existing warning that the separate Three.js shuffle chunk exceeds 500 kB.
+- [pending] After this revision is Live, verify `/api/records` against Neon. A real reading has not yet been submitted to verify automatic insertion.

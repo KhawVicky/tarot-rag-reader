@@ -95,7 +95,7 @@ export default function ReadingPage() {
     }
     setLoading(true);
     try {
-      const response = await createReading(trimmedQuestion, spreadType, cards);
+      const response = await createReading(trimmedQuestion, spreadType, cards, "manual");
       sessionStorage.setItem("latestReading", JSON.stringify({ ...response, reading_source: "manual" }));
       navigate("/result");
     } catch (err) {

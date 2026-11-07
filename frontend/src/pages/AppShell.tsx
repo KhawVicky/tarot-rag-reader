@@ -38,6 +38,9 @@ export default function AppShell() {
             <NavLink className={({ isActive }) => `site-nav-link ${isActive ? "site-nav-link-active" : ""}`} onClick={closeMenu} to="/reading">
               手动填写
             </NavLink>
+            <NavLink className={({ isActive }) => `site-nav-link ${isActive ? "site-nav-link-active" : ""}`} onClick={closeMenu} to="/records">
+              我的记录
+            </NavLink>
           </nav>
         </div>
       </header>

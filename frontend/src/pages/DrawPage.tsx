@@ -1,20 +1,22 @@
-import { Loader2, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type TouchEvent } from "react";
+import { RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type TouchEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 import PageIntro from "../components/PageIntro";
 import QuestionForm from "../components/QuestionForm";
+import ShuffleOverlay from "../components/ShuffleOverlay";
 import SpreadSelector from "../components/SpreadSelector";
 import TarotCardFace from "../components/TarotCardFace";
 import { createReading, fetchCards, fetchDeck, fetchSpreads } from "../api";
 import type { CardCatalogItem, DrawnCard, Spread, SpreadType } from "../types";
 
 const defaultCard = (position = "核心讯息"): DrawnCard => ({ card_name: "", orientation: "upright", position });
-const SHUFFLE_MIN_DURATION_MS = 2400;
+const SHUFFLE_MAX_DURATION_MS = 12000;
+const SHUFFLE_EXIT_DURATION_MS = 280;
 
-function waitForMinimumShuffle(startedAt: number) {
-  const remaining = Math.max(0, SHUFFLE_MIN_DURATION_MS - (performance.now() - startedAt));
-  return remaining > 0 ? new Promise<void>((resolve) => window.setTimeout(resolve, remaining)) : Promise.resolve();
+function waitForShuffleExit() {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return reducedMotion ? Promise.resolve() : new Promise<void>((resolve) => window.setTimeout(resolve, SHUFFLE_EXIT_DURATION_MS));
 }
 
 function blankCards(spread?: Spread) {
@@ -38,17 +40,6 @@ function fanStyle(index: number, total: number): CSSProperties {
   } as CSSProperties;
 }
 
-function shuffleCardStyle(index: number, total: number): CSSProperties {
-  const center = (total - 1) / 2;
-  const distanceFromCenter = center === 0 ? 0 : (index - center) / center;
-
-  return {
-    "--shuffle-angle": `${distanceFromCenter * 22}deg`,
-    "--shuffle-offset": `${distanceFromCenter * 130}px`,
-    "--shuffle-delay": `${index * -70}ms`,
-  } as CSSProperties;
-}
-
 export default function DrawPage() {
   const navigate = useNavigate();
   const [spreads, setSpreads] = useState<Spread[]>([]);
@@ -59,26 +50,46 @@ export default function DrawPage() {
   const [deckLoading, setDeckLoading] = useState(true);
   const [readingLoading, setReadingLoading] = useState(false);
   const [shuffleRun, setShuffleRun] = useState(0);
+  const [shuffleExiting, setShuffleExiting] = useState(false);
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
   const [touchActiveIndex, setTouchActiveIndex] = useState<number | null>(null);
   const deckFanRef = useRef<HTMLDivElement>(null);
+  const shuffledDeckRef = useRef<DrawnCard[]>([]);
   const touchPointerId = useRef<number | null>(null);
+  const shuffleCompleteRef = useRef<(() => void) | null>(null);
+
+  const markShuffleComplete = useCallback(() => {
+    shuffleCompleteRef.current?.();
+    shuffleCompleteRef.current = null;
+  }, []);
+
+  function waitForShuffleAnimation() {
+    let resolveComplete: () => void = () => {};
+    const complete = new Promise<void>((resolve) => { resolveComplete = resolve; });
+    const timeout = window.setTimeout(resolveComplete, SHUFFLE_MAX_DURATION_MS);
+    shuffleCompleteRef.current = resolveComplete;
+    return complete.then(() => {
+      window.clearTimeout(timeout);
+    });
+  }
 
   useEffect(() => {
     let disposed = false;
-    const shuffleStartedAt = performance.now();
+    const animationFinished = waitForShuffleAnimation();
     setShuffleRun(1);
 
-    Promise.all([fetchSpreads(), fetchCards(), fetchDeck()])
+    Promise.all([fetchSpreads(), fetchCards(), fetchDeck(), animationFinished])
       .then(async ([spreadData, cardData, deckData]) => {
-        await waitForMinimumShuffle(shuffleStartedAt);
         if (disposed) return;
         const initialSpread = spreadData.find((spread) => spread.id === "single") ?? spreadData[0];
         setSpreads(spreadData);
         setCardsCatalog(cardData);
         setCards(blankCards(initialSpread));
+        shuffledDeckRef.current = deckData;
         setDeck(deckData);
+        setShuffleExiting(true);
+        await waitForShuffleExit();
       })
       .catch((err) => {
         if (!disposed) setError(err instanceof Error ? err.message : "牌桌加载失败");
@@ -99,13 +110,16 @@ export default function DrawPage() {
 
   async function refreshDeck() {
     setDeckLoading(true);
+    setShuffleExiting(false);
     setShuffleRun((current) => current + 1);
     setError("");
-    const shuffleStartedAt = performance.now();
+    const animationFinished = waitForShuffleAnimation();
     try {
-      const nextDeck = await fetchDeck();
-      await waitForMinimumShuffle(shuffleStartedAt);
+      const [nextDeck] = await Promise.all([fetchDeck(), animationFinished]);
+      shuffledDeckRef.current = nextDeck;
       setDeck(nextDeck);
+      setShuffleExiting(true);
+      await waitForShuffleExit();
     } catch (err) {
       setError(err instanceof Error ? err.message : "洗牌失败");
     } finally {
@@ -115,22 +129,27 @@ export default function DrawPage() {
 
   function resetForSpread(nextSpread: Spread | undefined) {
     setCards(blankCards(nextSpread));
-    setDeck([]);
-    void refreshDeck();
+    setDeck(shuffledDeckRef.current);
+    setTouchActiveIndex(null);
+    touchPointerId.current = null;
+    setError("");
   }
 
   function changeSpread(next: SpreadType) {
+    if (deckLoading || next === spreadType) return;
     const nextSpread = spreads.find((spread) => spread.id === next);
     setSpreadType(next);
     resetForSpread(nextSpread);
   }
 
   function shuffle() {
+    if (deckLoading) return;
     setCards(blankCards(selectedSpread));
     void refreshDeck();
   }
 
   function drawCard(card: DrawnCard) {
+    if (deckLoading) return;
     const targetIndex = cards.findIndex((item) => !item.card_name);
     if (targetIndex < 0 || !deck.some((item) => item.card_name === card.card_name)) return;
 
@@ -205,7 +224,7 @@ export default function DrawPage() {
 
     setReadingLoading(true);
     try {
-      const response = await createReading(trimmedQuestion, spreadType, cards);
+      const response = await createReading(trimmedQuestion, spreadType, cards, "draw");
       sessionStorage.setItem("latestReading", JSON.stringify({ ...response, reading_source: "draw" }));
       navigate("/result");
     } catch (err) {
@@ -229,6 +248,7 @@ export default function DrawPage() {
         <SpreadSelector
           spreads={spreads}
           selected={spreadType}
+          disabled={deckLoading}
           description="牌阵会决定需要抽取的张数与每张牌的位置。"
           onChange={changeSpread}
         />
@@ -270,23 +290,7 @@ export default function DrawPage() {
             <span>{isComplete ? "牌阵已完成" : `还需 ${requiredCount - cards.filter((card) => card.card_name).length} 张`}</span>
           </div>
 
-          {deckLoading ? (
-            <div aria-busy="true" aria-live="polite" className="shuffle-overlay" key={shuffleRun} role="status">
-              <div className="shuffle-overlay-content">
-                <div aria-hidden="true" className="shuffle-overlay-cards">
-                  {Array.from({ length: 13 }, (_, index) => (
-                    <span className="shuffle-overlay-card" key={index} style={shuffleCardStyle(index, 13)}>
-                      <span>✦</span>
-                    </span>
-                  ))}
-                </div>
-                <div className="shuffle-overlay-caption">
-                  <Loader2 className="animate-spin" size={18} />
-                  <span>{shuffleRun > 1 ? "正在重新洗牌…" : "正在洗牌…"}</span>
-                </div>
-              </div>
-            </div>
-          ) : (
+          {!deckLoading ? (
             <div
               aria-label="可抽取的塔罗牌"
               className={`deck-fan deck-fan-ready ${isComplete ? "deck-fan-complete" : ""}`}
@@ -319,7 +323,7 @@ export default function DrawPage() {
                 </button>
               ))}
             </div>
-          )}
+          ) : null}
 
           {!deckLoading && deck.length === 0 && !isComplete ? <div className="deck-status">牌堆暂时为空，请重新洗牌。</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
@@ -336,6 +340,7 @@ export default function DrawPage() {
           ) : null}
         </section>
       </div>
+      {deckLoading ? <ShuffleOverlay exiting={shuffleExiting} key={shuffleRun} onComplete={markShuffleComplete} reshuffling={shuffleRun > 1} /> : null}
     </section>
   );
 }

@@ -17,6 +17,17 @@ export interface CardCatalogItem {
   keywords: string[];
 }
 
+export interface CardMeanings extends CardCatalogItem {
+  upright_meaning: string;
+  reversed_meaning: string;
+  symbols: string;
+  character_description: string;
+  general_interpretation: string;
+  relationships: string;
+  numerology: string;
+  story_background: string;
+}
+
 export interface DrawnCard {
   card_name: string;
   orientation: Orientation;
@@ -40,8 +51,27 @@ export interface ReadingResponse {
   spread_type: SpreadType;
   cards: DrawnCard[];
   reading_source?: "draw" | "manual";
+  record_id?: number | null;
   retrieved_contexts: Array<{ source: string; content: string; metadata: Record<string, unknown> }>;
   result: ReadingResult;
+}
+
+export interface ReadingRecord {
+  id: number;
+  created_at: string;
+  question: string;
+  spread_type: SpreadType;
+  spread_name: string;
+  reading_source: "draw" | "manual";
+  cards: Array<DrawnCard & { meanings: CardMeanings }>;
+  result: ReadingResult;
+  retrieved_contexts: Array<{ source: string; content: string; metadata: Record<string, unknown> }>;
+}
+
+export interface ReadingRecordsPage {
+  records: ReadingRecord[];
+  next_offset: number;
+  has_more: boolean;
 }
 
 

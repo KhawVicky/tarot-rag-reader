@@ -88,3 +88,14 @@
 - Direction chosen: a quiet ink ramp for chrome, muted gold as the only accent, Rider–Waite cards and the active deck card as the rich moments, and a flat stacked-card mark as the signature.
 - Implemented in the frontend only. The actual card material gradients remain inside card faces because they represent the product content, while page backgrounds and chrome no longer carry hue gradients or colored glow.
 - `npm run build` passed after the pass; local Chrome could not load the isolated local dev server from the browser automation network, so visual browser verification of the unpushed local build is limited to the production audit plus compiled CSS/build checks.
+
+## Anonymous reading history with Neon (2026-11-07)
+
+- Current `POST /api/readings` generates a response but persists nothing. The result page receives it through `sessionStorage`; there is no history route or database driver.
+- The backend is synchronous FastAPI and dependencies are pinned in `backend/requirements.txt`. Psycopg 3 is the current PostgreSQL adapter; PyPI reports 3.3.8 released Nov 4, 2026. Source: https://pypi.org/project/psycopg/
+- Render Free web services have ephemeral local filesystems, so a local workbook/SQLite file is unsuitable for durable hosted reading history. Source: https://render.com/docs/free
+- Microsoft Graph supports appending rows to an OneDrive workbook, but its own Excel API guidance warns concurrent writes to a workbook can queue, time out, throttle or conflict. This supports using Postgres as primary storage and Excel only as an export. Sources: https://learn.microsoft.com/en-us/graph/excel-write-to-workbook and https://learn.microsoft.com/en-us/graph/workbook-best-practice
+- No login means ownership must be browser-scoped. Generate a cryptographically random 256-bit token in `localStorage`, send it in a request header, hash it server-side, and store only the hash with each reading. The same browser profile can retrieve its history; clearing browser storage or switching devices creates a new identity and cannot recover prior records.
+- Store spread name/type, question, selected cards with orientation/position and the full catalog meanings, the complete LLM `result`, and the exact retrieved-context chunks/metadata in JSONB. Return records only where the stored owner hash matches the requesting browser token.
+- The Neon connection string must be set as backend `DATABASE_URL` (with TLS enabled as specified by Neon); never expose it in Vite/frontend environment variables. No `DATABASE_URL` is currently configured in the local `.env`.
+- Product flow: automatically persist after successful generation; add a `/records` route and header link; provide no consent/save prompt. Neon Console remains the owner/admin view across all users, while the customer history endpoint only returns the current browser identity's rows.

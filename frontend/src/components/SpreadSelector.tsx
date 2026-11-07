@@ -4,10 +4,11 @@ interface SpreadSelectorProps {
   spreads: Spread[];
   selected: SpreadType;
   description: string;
+  disabled?: boolean;
   onChange: (spread: SpreadType) => void;
 }
 
-export default function SpreadSelector({ spreads, selected, description, onChange }: SpreadSelectorProps) {
+export default function SpreadSelector({ spreads, selected, description, disabled = false, onChange }: SpreadSelectorProps) {
   return (
     <section className="panel draw-spread-panel">
       <div>
@@ -20,6 +21,7 @@ export default function SpreadSelector({ spreads, selected, description, onChang
           <button
             aria-pressed={selected === spread.id}
             className={`choice-card draw-spread-option ${selected === spread.id ? "choice-card-active" : ""}`}
+            disabled={disabled}
             key={spread.id}
             onClick={() => onChange(spread.id)}
             type="button"
