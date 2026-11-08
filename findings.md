@@ -99,3 +99,11 @@
 - Store spread name/type, question, selected cards with orientation/position and the full catalog meanings, the complete LLM `result`, and the exact retrieved-context chunks/metadata in JSONB. Return records only where the stored owner hash matches the requesting browser token.
 - The Neon connection string must be set as backend `DATABASE_URL` (with TLS enabled as specified by Neon); never expose it in Vite/frontend environment variables. No `DATABASE_URL` is currently configured in the local `.env`.
 - Product flow: automatically persist after successful generation; add a `/records` route and header link; provide no consent/save prompt. Neon Console remains the owner/admin view across all users, while the customer history endpoint only returns the current browser identity's rows.
+
+## 90-day retention and reading overlay (2026-11-08)
+
+- The Neon table stores `created_at` as `TIMESTAMPTZ`; the history endpoint selects all rows for an owner without an age filter, and saves run through `save_reading`.
+- Add a fixed 90-day retention boundary and purge old rows whenever history is read or a reading is saved. This keeps the feature within the existing Neon + Render architecture; a Neon `pg_cron` schedule would not be reliable with scale-to-zero, while Neon scheduled Function Triggers require deploying a separate Neon Function.
+- Both reading entry points share `QuestionForm`, so its idle label can change once. Currently there is no blocking overlay during answer generation; only a small spinner and progress text appear in the form.
+- The shuffle overlay uses `position: fixed; inset: 0` but renders inside the page tree. Rendering overlays into `document.body` avoids transformed/contained ancestor clipping and gives a reliable viewport coordinate space.
+- Neon docs note `pg_cron` only runs while compute is active; scheduled Function Triggers fire at scale-to-zero but require a deployed function. Sources: https://neon.com/docs/extensions/pg_cron and https://neon.com/docs/compute/functions/triggers/schedule.

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import PageIntro from "../components/PageIntro";
 import QuestionForm from "../components/QuestionForm";
+import ReadingLoadingOverlay from "../components/ReadingLoadingOverlay";
 import ShuffleOverlay from "../components/ShuffleOverlay";
 import SpreadSelector from "../components/SpreadSelector";
 import TarotCardFace from "../components/TarotCardFace";
@@ -341,6 +342,7 @@ export default function DrawPage() {
         </section>
       </div>
       {deckLoading ? <ShuffleOverlay exiting={shuffleExiting} key={shuffleRun} onComplete={markShuffleComplete} reshuffling={shuffleRun > 1} /> : null}
+      {readingLoading ? <ReadingLoadingOverlay /> : null}
     </section>
   );
 }

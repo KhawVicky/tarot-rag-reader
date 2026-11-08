@@ -56,10 +56,9 @@ export default function QuestionForm({ question, onQuestionChange, onSubmit, onA
       </div>
       <button className="gold-button justify-center self-start" disabled={loading} type="submit">
         {loading ? <Loader2 className="animate-spin" size={18} /> : null}
-        {loading ? "生成中" : "开始解读"}
+        {loading ? "正在占卜…" : "开始占卜"}
         {!loading ? <ArrowRight size={18} /> : null}
       </button>
-      {loading ? <p className="reading-progress" role="status">正在整理牌面并生成综合解读，网络较慢时会自动结束等待。</p> : null}
     </form>
   );
 }

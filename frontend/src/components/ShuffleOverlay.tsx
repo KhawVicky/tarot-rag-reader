@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 const ShuffleScene = lazy(() => import("./ShuffleScene"));
 
@@ -62,8 +63,19 @@ export default function ShuffleOverlay({ exiting, onComplete, reshuffling }: Shu
   const [reducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [canRender3d] = useState(() => !reducedMotion && supportsWebGL());
 
-  return (
-    <div aria-busy="true" aria-live="polite" className={`shuffle-overlay ${exiting ? "shuffle-overlay-exiting" : ""}`} role="status">
+  useEffect(() => {
+    const rootOverflow = document.documentElement.style.overflow;
+    const bodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = rootOverflow;
+      document.body.style.overflow = bodyOverflow;
+    };
+  }, []);
+
+  return createPortal((
+    <div aria-busy="true" aria-live="polite" className={`fullscreen-overlay shuffle-overlay ${exiting ? "shuffle-overlay-exiting" : ""}`} role="status">
       <div className="shuffle-overlay-content">
         <div aria-hidden="true" className="shuffle-stage">
           <div className="shuffle-stage-glow" />
@@ -89,5 +101,5 @@ export default function ShuffleOverlay({ exiting, onComplete, reshuffling }: Shu
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

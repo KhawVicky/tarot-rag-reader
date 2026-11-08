@@ -29,10 +29,15 @@ CREATE TABLE IF NOT EXISTS tarot_readings (
 CREATE INDEX IF NOT EXISTS tarot_readings_owner_created_idx
     ON tarot_readings (owner_hash, created_at DESC, id DESC)
 """,
+    """
+CREATE INDEX IF NOT EXISTS tarot_readings_created_at_idx
+    ON tarot_readings (created_at)
+""",
 )
 
 _schema_ready = False
 _schema_lock = Lock()
+_READING_RETENTION_DAYS = 90
 
 
 def hash_anonymous_owner(token: str | None) -> str:
@@ -65,6 +70,14 @@ def _ensure_schema(connection: Any) -> None:
         _schema_ready = True
 
 
+def _purge_expired_readings(connection: Any) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "DELETE FROM tarot_readings WHERE created_at < NOW() - (%s * INTERVAL '1 day')",
+            (_READING_RETENTION_DAYS,),
+        )
+
+
 def save_reading(owner_hash: str, payload: ReadingRequest, response: ReadingResponse) -> int:
     spread = get_spread(payload.spread_type)
     cards: list[dict[str, Any]] = []
@@ -81,6 +94,7 @@ def save_reading(owner_hash: str, payload: ReadingRequest, response: ReadingResp
 
     with _connect() as connection:
         _ensure_schema(connection)
+        _purge_expired_readings(connection)
         with connection.cursor() as cursor:
             cursor.execute(
                 """
@@ -111,6 +125,7 @@ def list_readings(owner_hash: str, *, offset: int = 0, limit: int = 20) -> dict[
 
     with _connect() as connection:
         _ensure_schema(connection)
+        _purge_expired_readings(connection)
         with connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """

@@ -310,3 +310,21 @@
 - [complete] Added the `psycopg[binary]==3.3.8` backend dependency, `DATABASE_URL` configuration template/Render Blueprint entry, and Neon setup notes in README.
 - [complete] `npm run build`, Python compilation, and FastAPI route import succeeded. The build retains the existing warning that the separate Three.js shuffle chunk exceeds 500 kB.
 - [pending] After this revision is Live, verify `/api/records` against Neon. A real reading has not yet been submitted to verify automatic insertion.
+
+## 90 天记录保留与全屏等待体验（2026-11-08）
+
+### Goal
+
+让超过 90 天的匿名占卜记录自动清理；统一抽牌和手动填写的开始按钮文案；解读生成时显示覆盖整个视口的半透明黑色动画遮罩，并验证遮罩边界。
+
+### Phases
+
+- [complete] Phase 39: 为 Neon 记录加入 90 天过期清理
+- [complete] Phase 40: 更新开始占卜按钮与全屏解读等待遮罩，并保证洗牌遮罩全屏
+- [complete] Phase 41: 构建并检查桌面/手机视口遮罩覆盖
+
+### Errors encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| Initial multi-file patch expected imports in a different order in `DrawPage.tsx` | 1 | Re-read exact file headers and will apply smaller, file-specific hunks. |

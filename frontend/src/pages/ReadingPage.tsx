@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { createReading, fetchCards, fetchSpreads } from "../api";
 import PageIntro from "../components/PageIntro";
 import QuestionForm from "../components/QuestionForm";
+import ReadingLoadingOverlay from "../components/ReadingLoadingOverlay";
 import SpreadSelector from "../components/SpreadSelector";
 import TarotCardFace from "../components/TarotCardFace";
 import type { CardCatalogItem, DrawnCard, Spread, SpreadType } from "../types";
@@ -198,6 +199,7 @@ export default function ReadingPage() {
           />
         </section>
       </div>
+      {loading ? <ReadingLoadingOverlay /> : null}
     </section>
   );
 }
