@@ -32,9 +32,8 @@ export default function QuestionForm({ question, onQuestionChange, onSubmit, onA
   return (
     <form className="draw-question-panel" noValidate onSubmit={submit}>
       <div>
-        <p className="section-kicker">直接提问</p>
         <h3 className="font-display text-2xl text-paleGold">直接提问</h3>
-        <p className="mt-2 text-sm leading-6 text-[#d8cbbb]">{description}</p>
+        <p className="mt-2 text-sm leading-6 text-[#b8aa9a]">{description}</p>
       </div>
       <div>
         <textarea

@@ -47,7 +47,7 @@ export default function DrawPage() {
   const [cardsCatalog, setCardsCatalog] = useState<CardCatalogItem[]>([]);
   const [spreadType, setSpreadType] = useState<SpreadType>("single");
   const [cards, setCards] = useState<DrawnCard[]>([defaultCard()]);
-  const [deck, setDeck] = useState<DrawnCard[]>([]);
+  const [deck, setDeck] = useState<Array<DrawnCard | null>>([]);
   const [deckLoading, setDeckLoading] = useState(true);
   const [readingLoading, setReadingLoading] = useState(false);
   const [shuffleRun, setShuffleRun] = useState(0);
@@ -108,6 +108,7 @@ export default function DrawPage() {
   const cardDetailsByName = useMemo(() => new Map(cardsCatalog.map((card) => [card.card_name, card])), [cardsCatalog]);
   const requiredCount = selectedSpread?.positions.length ?? (spreadType === "single" ? 1 : 3);
   const isComplete = cards.length === requiredCount && cards.every((card) => card.card_name);
+  const remainingDeckCount = deck.reduce((count, card) => count + Number(card !== null), 0);
 
   async function refreshDeck() {
     setDeckLoading(true);
@@ -152,9 +153,9 @@ export default function DrawPage() {
   function drawCard(card: DrawnCard) {
     if (deckLoading) return;
     const targetIndex = cards.findIndex((item) => !item.card_name);
-    if (targetIndex < 0 || !deck.some((item) => item.card_name === card.card_name)) return;
+    if (targetIndex < 0 || !deck.some((item) => item?.card_name === card.card_name)) return;
 
-    setDeck((current) => current.filter((item) => item.card_name !== card.card_name));
+    setDeck((current) => current.map((item) => item?.card_name === card.card_name ? null : item));
     setCards((current) =>
       current.map((item, index) =>
         index === targetIndex
@@ -186,7 +187,8 @@ export default function DrawPage() {
   }
 
   function updateTouchActiveIndex(clientX: number, clientY: number) {
-    const nextIndex = getDeckIndexAtPoint(clientX, clientY);
+    const candidateIndex = getDeckIndexAtPoint(clientX, clientY);
+    const nextIndex = candidateIndex !== null && deck[candidateIndex] ? candidateIndex : null;
     setTouchActiveIndex((current) => (current === nextIndex ? current : nextIndex));
   }
 
@@ -287,7 +289,7 @@ export default function DrawPage() {
           </div>
 
           <div className="deck-toolbar">
-            <span>剩余牌堆 · {deck.length} 张</span>
+            <span>剩余牌堆 · {remainingDeckCount} 张</span>
             <span>{isComplete ? "牌阵已完成" : `还需 ${requiredCount - cards.filter((card) => card.card_name).length} 张`}</span>
           </div>
 
@@ -306,9 +308,9 @@ export default function DrawPage() {
               onPointerUp={clearDeckTouch}
               ref={deckFanRef}
             >
-              {deck.map((card, index) => (
+              {deck.map((card, index) => card ? (
                 <button
-                  aria-label={`抽取第 ${index + 1} 张牌`}
+                  aria-label={`抽取牌堆第 ${index + 1} 张`}
                   className={`deck-card ${touchActiveIndex === index ? "deck-card-touch-active" : ""}`}
                   data-card-name={card.card_name}
                   data-deck-index={index}
@@ -322,11 +324,18 @@ export default function DrawPage() {
                     <span>✦</span>
                   </span>
                 </button>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="deck-card-placeholder"
+                  key={`empty-slot-${index}`}
+                  style={fanStyle(index, deck.length)}
+                />
               ))}
             </div>
           ) : null}
 
-          {!deckLoading && deck.length === 0 && !isComplete ? <div className="deck-status">牌堆暂时为空，请重新洗牌。</div> : null}
+          {!deckLoading && remainingDeckCount === 0 && !isComplete ? <div className="deck-status">牌堆暂时为空，请重新洗牌。</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
 
           {isComplete ? (

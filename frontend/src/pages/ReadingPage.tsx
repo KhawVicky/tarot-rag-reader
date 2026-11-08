@@ -109,7 +109,7 @@ export default function ReadingPage() {
   return (
     <section className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
       <PageIntro
-        label="手动填写"
+        label="自选牌面"
         title="手动填写牌面"
         description="先选择牌阵，再填写每个位置的牌面与正逆位，然后输入你的问题。"
         linkText="去抽牌桌"

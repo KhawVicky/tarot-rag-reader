@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+
 import TarotCardFace from "./TarotCardFace";
 import type { CardCatalogItem, ReadingResponse, SpreadType } from "../types";
 
@@ -40,12 +42,9 @@ export default function ReadingResultContent({
   return (
     <div className={`reading-result-content${eyebrow ? " reading-result-content-record" : ""}`}>
       <div className={`panel result-overview${eyebrow ? "" : " mb-6"}`}>
-        <div className="result-overview-heading">
-          <div>
-            <p className="section-kicker">{eyebrow ?? `本次牌阵 · ${SPREAD_LABELS[reading.spread_type] ?? "塔罗解读"}`}</p>
-            <h1 className="font-display text-4xl text-paleGold">解读结果</h1>
-          </div>
-          <span aria-hidden="true" className="result-seal">✦</span>
+        <div className="result-question">
+          <h2 className="result-question-label">你的问题</h2>
+          <p className="result-question-text">{reading.question}</p>
         </div>
         <div className="result-stage">
           <div className="result-cards">
@@ -60,9 +59,12 @@ export default function ReadingResultContent({
             </div>
           </div>
         </div>
-        <div className="result-question">
-          <h2 className="result-question-label">你想问的是</h2>
-          <p className="result-question-text">{reading.question}</p>
+        <div className="result-overview-heading mt-6">
+          <div>
+            <p className="section-kicker">{eyebrow ?? `本次牌阵 · ${SPREAD_LABELS[reading.spread_type] ?? "塔罗解读"}`}</p>
+            <h1 className="font-display text-4xl text-paleGold">解读结果</h1>
+          </div>
+          <span aria-hidden="true" className="result-seal">✦</span>
         </div>
       </div>
 
@@ -75,7 +77,6 @@ export default function ReadingResultContent({
                 <p className="section-kicker">给你的回应</p>
                 <h2 className="result-title">问题解答</h2>
               </div>
-              <span aria-hidden="true" className="result-heading-ornament">✧</span>
             </div>
             <div className="mt-3 space-y-3">
               {reading.result.direct_answer.split(/\n+/).filter(Boolean).map((paragraph, index) => (
@@ -101,7 +102,7 @@ export default function ReadingResultContent({
 
         {reading.result.advice?.trim() && (
           <article className="panel result-advice">
-            <span aria-hidden="true" className="result-advice-mark">✦</span>
+            <span aria-hidden="true" className="result-advice-mark"><ArrowRight size={18} /></span>
             <div>
               <p className="section-kicker">把启示带回生活</p>
               <h2 className="result-title">接下来可以做的事</h2>

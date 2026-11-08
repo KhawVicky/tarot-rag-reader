@@ -50,7 +50,7 @@
   }
 
   .site-logo-copy small {
-    @apply mt-1 text-[10px] tracking-[0.06em] text-[#b8aa9a];
+    @apply mt-1 text-[11px] tracking-[0.02em] text-[#b8aa9a];
   }
 
   .site-nav {
@@ -71,9 +71,9 @@
 
   .panel {
     @apply rounded-xl border border-white/10 bg-[#241b1e] p-6;
-    border-color: rgba(201, 168, 106, .18);
-    background: linear-gradient(155deg, #2a2022, #21191c 68%);
-    box-shadow: 0 12px 32px rgba(7, 4, 5, .16), inset 0 1px rgba(255, 236, 203, .025);
+    border-color: rgba(241, 231, 211, .08);
+    background: #211b1d;
+    box-shadow: none;
   }
 
   .gold-button {
@@ -88,9 +88,13 @@
     @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-[#b8aa9a] transition-colors hover:bg-[#302326] hover:text-[#f1e7d3];
   }
 
-  .field-label,
+  .field-label {
+    @apply mb-2 block text-xs font-medium text-oracleGold;
+  }
+
   .section-kicker {
-    @apply mb-2 block text-[11px] font-medium tracking-[0.06em] text-oracleGold;
+    @apply mb-2 block text-xs font-medium text-[#b8aa9a];
+    letter-spacing: .01em;
   }
 
   .text-input {
@@ -107,7 +111,7 @@
   }
 
   .choice-card {
-    @apply rounded-lg border border-white/10 bg-[#241b1e] p-4 text-left transition-[border-color,background-color] hover:border-oracleGold/55 hover:bg-[#302326];
+    @apply rounded-lg border border-white/10 bg-[#211b1d] p-4 text-left transition-[border-color,background-color] hover:border-oracleGold/40 hover:bg-[#292224];
   }
 
   .choice-card strong {
@@ -119,7 +123,7 @@
   }
 
   .choice-card-active {
-    @apply border-oracleGold/80 bg-[#302326];
+    @apply border-oracleGold/45 bg-[#292224];
   }
 
   .card-row {
@@ -135,7 +139,7 @@
   }
 
   .mode-tab-active {
-    @apply bg-[#302326] text-[#f1e7d3] shadow-[inset_0_1px_0_rgba(255,255,255,.12)];
+    @apply bg-[#292224] text-[#f1e7d3];
   }
 
   .table-stage {
@@ -151,18 +155,9 @@
     min-height: 180px;
     overflow: hidden;
     padding: 32px;
-    border: 1px solid rgba(201, 168, 106, .18);
+    border: 1px solid rgba(241, 231, 211, .08);
     border-radius: 12px;
-    background: linear-gradient(112deg, #302124 0%, #211719 58%, #171114 100%);
-  }
-
-  .draw-intro::before {
-    content: "";
-    position: absolute;
-    inset: 8px;
-    border: 1px solid rgba(201, 168, 106, .09);
-    border-radius: 6px;
-    pointer-events: none;
+    background: #1d1719;
   }
 
   .draw-intro > div,
@@ -179,7 +174,7 @@
     color: #c9a86a;
     stroke: currentColor;
     stroke-width: .8;
-    opacity: .36;
+    opacity: .24;
     transform: translateY(-50%);
     pointer-events: none;
   }
@@ -197,14 +192,14 @@
     @apply flex min-h-32 w-full max-w-none flex-col items-center justify-center text-center;
     position: relative;
     min-height: 168px;
-    background: #21191c;
-    border-color: rgba(201, 168, 106, .15);
+    background: #211b1d;
+    border-color: rgba(241, 231, 211, .08);
   }
 
   .draw-spread-option.choice-card-active {
-    background: #352629;
-    border-color: rgba(201, 168, 106, .8);
-    box-shadow: inset 0 0 0 3px #352629, inset 0 0 0 4px rgba(201, 168, 106, .2);
+    background: #292224;
+    border-color: rgba(201, 168, 106, .48);
+    box-shadow: none;
   }
 
   .draw-spread-option .spread-glyph {
@@ -244,7 +239,6 @@
 
   .draw-table-panel {
     @apply space-y-5;
-    background: linear-gradient(160deg, #2b2021, #1d1719 75%);
   }
 
   .table-stage-heading {
@@ -288,10 +282,10 @@
     flex-direction: column;
     align-items: center;
     padding: 1.75rem 1.25rem 1.5rem;
-    border: 1px solid rgba(201, 168, 106, .22);
+    border: 1px solid rgba(241, 231, 211, .08);
     border-radius: 12px;
-    background: rgba(29, 22, 24, .82);
-    box-shadow: 0 22px 70px rgba(0, 0, 0, .45), inset 0 1px rgba(255, 235, 198, .04);
+    background: #211b1d;
+    box-shadow: none;
     text-align: center;
   }
 
@@ -344,7 +338,7 @@
   }
 
   .reading-loading-copy {
-    @apply mt-2 text-sm leading-6 text-[#c2b5a5];
+    @apply mt-2 text-sm leading-6 text-[#b8aa9a];
   }
 
   .reading-loading-dots {
@@ -374,19 +368,10 @@
     align-items: center;
     overflow: hidden;
     padding: 1rem 1rem 2rem;
-    border: 1px solid rgba(201, 168, 106, .24);
+    border: 1px solid rgba(241, 231, 211, .08);
     border-radius: 14px;
-    background: radial-gradient(ellipse at 50% 37%, #42302d 0%, #271d20 48%, #1b1417 100%);
-    box-shadow: 0 28px 80px rgba(0, 0, 0, .48), inset 0 1px rgba(255, 235, 198, .06);
-  }
-
-  .shuffle-overlay-content::before {
-    position: absolute;
-    inset: 7px;
-    border: 1px solid rgba(201, 168, 106, .1);
-    border-radius: 9px;
-    content: "";
-    pointer-events: none;
+    background: #211b1d;
+    box-shadow: none;
   }
 
   .shuffle-stage {
@@ -437,16 +422,6 @@
     opacity: .55;
     transform: translate(-50%, -50%) rotateX(62deg) rotate(28deg);
   }
-
-  .shuffle-stage-star {
-    position: absolute;
-    color: #d4ae74;
-    opacity: .6;
-  }
-
-  .shuffle-stage-star-one { top: 18%; left: 18%; font-size: 17px; }
-  .shuffle-stage-star-two { top: 26%; right: 18%; font-size: 9px; }
-  .shuffle-stage-star-three { bottom: 19%; right: 23%; font-size: 13px; }
 
   .shuffle-canvas {
     position: absolute !important;
@@ -504,22 +479,17 @@
     text-align: center;
   }
 
-  .shuffle-caption-ornament {
-    color: #c9a86a;
-    font-size: 11px;
-  }
-
   .shuffle-caption-title {
     color: #f1e7d3;
     font-family: theme("fontFamily.display");
     font-size: 1.35rem;
-    letter-spacing: .12em;
+    letter-spacing: .04em;
   }
 
   .shuffle-caption-hint {
     color: #b8aa9a;
     font-size: .75rem;
-    letter-spacing: .08em;
+    letter-spacing: .02em;
   }
 
   .drawn-card-grid {
@@ -527,7 +497,7 @@
   }
 
   .drawn-card-grid-single {
-    grid-template-columns: minmax(0, 232px);
+    grid-template-columns: minmax(0, 280px);
   }
 
   .drawn-card-grid-three {
@@ -620,7 +590,7 @@
   }
 
   .classic-card-arcana {
-    @apply max-w-full text-[9px] uppercase tracking-[0.12em] text-[#5c3b43];
+    @apply max-w-full text-[11px] tracking-[0.02em] text-[#5c3b43];
   }
 
   .classic-card-name {
@@ -628,11 +598,11 @@
   }
 
   .classic-card-orientation {
-    @apply z-[1] mt-1 text-xs font-semibold tracking-[0.18em] text-[#4d2e40];
+    @apply z-[1] mt-1 text-xs font-semibold tracking-[0.02em] text-[#4d2e40];
   }
 
   .classic-card-keywords {
-    @apply z-[1] mt-3 max-w-full truncate text-[10px] tracking-[0.05em] text-[#5c3b43];
+    @apply z-[1] mt-3 max-w-full truncate text-[11px] tracking-[0.02em] text-[#5c3b43];
   }
 
   .classic-card-reversed .classic-card-symbol {
@@ -661,7 +631,7 @@
   }
 
   .classic-card-image-label span:last-child {
-    @apply text-[10px] tracking-[0.06em];
+    @apply text-[11px] tracking-[0.02em];
   }
 
   .classic-card-reversed .classic-card-image {
@@ -689,8 +659,8 @@
     @apply flex min-h-44 w-full items-end justify-center overflow-hidden rounded-lg border border-white/10 bg-[#241b1e] px-10 pb-4 pt-6;
     isolation: isolate;
     touch-action: none;
-    background: radial-gradient(ellipse at 50% 120%, rgba(145, 101, 66, .2), transparent 70%), #1c1518;
-    border-color: rgba(201, 168, 106, .18);
+    background: #1b1719;
+    border-color: rgba(241, 231, 211, .08);
   }
 
   .deck-card {
@@ -704,10 +674,23 @@
     transition: transform 420ms cubic-bezier(.16, 1, .3, 1), opacity 300ms ease, filter 300ms ease;
   }
 
+  .deck-card-placeholder {
+    @apply relative min-w-0 flex-1 origin-bottom bg-transparent p-0;
+    flex-basis: 0;
+    height: var(--fan-card-height, 8rem);
+    transform: translateY(var(--fan-lift, 0px)) rotate(var(--fan-rotation, 0deg));
+    z-index: var(--fan-index);
+    pointer-events: none;
+  }
+
   .deck-card-visual {
     @apply pointer-events-none absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center justify-center overflow-hidden rounded-md border border-oracleGold/45 bg-[#302326] text-oracleGold shadow-[0_7px_15px_rgba(0,0,0,.24)] transition-[border-color,background-color,box-shadow,transform] duration-150;
     width: var(--fan-card-width, 5rem);
-    background: linear-gradient(145deg, #513638, #26191e 80%);
+    border-color: rgba(201, 168, 106, .58);
+    background:
+      radial-gradient(ellipse at 50% 32%, rgba(201, 168, 106, .2), transparent 44%),
+      linear-gradient(145deg, #684144 0%, #42282d 48%, #21171c 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 233, 177, .08), 0 7px 15px rgba(0, 0, 0, .24);
   }
 
   .deck-card:hover {
@@ -752,19 +735,26 @@
   .deck-card-visual::before {
     @apply pointer-events-none absolute inset-1 rounded border border-oracleGold/25;
     content: "";
+    z-index: 0;
+    background:
+      repeating-linear-gradient(45deg, transparent 0 7px, rgba(201, 168, 106, .055) 7px 8px),
+      repeating-linear-gradient(-45deg, transparent 0 7px, rgba(201, 168, 106, .045) 7px 8px);
   }
 
   .deck-card-visual::after {
     content: "";
     position: absolute;
-    width: 50%;
+    z-index: 0;
+    width: 52%;
     aspect-ratio: 1;
-    border: 1px solid rgba(201, 168, 106, .4);
+    border: 1px solid rgba(230, 198, 125, .56);
     border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(201, 168, 106, .08), inset 0 0 14px rgba(201, 168, 106, .12);
   }
 
   .deck-card-visual > span {
-    @apply relative text-lg;
+    @apply relative z-[1] text-lg;
+    text-shadow: 0 0 12px rgba(230, 198, 125, .72);
   }
 
   @media (min-width: 640px) {
@@ -794,7 +784,7 @@
   }
 
   .draw-question-panel {
-    @apply space-y-4 rounded-lg border border-white/10 bg-[#302326] p-5;
+    @apply space-y-4 rounded-lg border border-white/10 bg-[#292224] p-5;
   }
 
   .reading-progress {
@@ -818,11 +808,17 @@
   }
 
   .result-text {
-    @apply leading-8 text-[#d8cbbb];
+    @apply leading-8 text-[#b8aa9a];
   }
 
   .result-overview {
     overflow: hidden;
+  }
+
+  .reading-result-content:not(.reading-result-content-record) .result-overview {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
   }
 
   .result-overview-heading,
@@ -838,37 +834,26 @@
 
   .result-stage {
     @apply relative mt-6 rounded-lg border px-4 py-6 sm:px-7 sm:py-8;
-    border-color: rgba(201, 168, 106, .2);
-    background: radial-gradient(ellipse at 50% 20%, rgba(151, 105, 73, .16), transparent 62%), #1c1518;
+    border-color: rgba(241, 231, 211, .08);
+    background: #1b1719;
   }
-
-  .result-stage::before,
-  .result-stage::after {
-    position: absolute;
-    top: 12px;
-    color: rgba(201, 168, 106, .48);
-    content: "✦";
-    font-size: 10px;
-  }
-
-  .result-stage::before { left: 14px; }
-  .result-stage::after { right: 14px; }
 
   .result-stage-title {
     @apply text-center font-display text-xl text-paleGold;
   }
 
   .result-cards {
-    @apply mx-auto w-full max-w-[728px];
+    @apply mx-auto w-full max-w-[820px];
   }
 
   .result-question {
-    @apply mx-auto mt-6 max-w-[728px] px-2 text-center;
+    @apply mx-auto max-w-[728px] px-2 text-center;
     overflow-wrap: anywhere;
   }
 
   .result-question-label {
-    @apply text-xs tracking-[0.08em] text-oracleGold;
+    @apply text-xs text-oracleGold;
+    letter-spacing: .01em;
   }
 
   .result-question-text {
@@ -876,12 +861,8 @@
   }
 
   .result-answer {
-    border-color: rgba(201, 168, 106, .38);
-    background: linear-gradient(120deg, #44302b, #2e2223 70%);
-  }
-
-  .result-heading-ornament {
-    @apply text-3xl leading-none text-oracleGold;
+    border-color: rgba(241, 231, 211, .08);
+    background: #211b1d;
   }
 
   .result-answer-text {
@@ -901,8 +882,8 @@
   }
 
   .result-advice-mark {
-    @apply mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full border text-oracleGold;
-    border-color: rgba(201, 168, 106, .35);
+    @apply mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full border text-[#b8aa9a];
+    border-color: rgba(241, 231, 211, .08);
   }
 
   .result-card-grid {
@@ -910,7 +891,7 @@
   }
 
   .result-card-grid-single {
-    grid-template-columns: minmax(0, 180px);
+    grid-template-columns: minmax(0, 224px);
   }
 
   .result-card-grid-three {
@@ -922,7 +903,7 @@
   }
 
   .result-card-position {
-    @apply block min-h-5 text-[11px] font-medium tracking-[0.04em] text-oracleGold;
+    @apply block min-h-5 text-xs font-medium tracking-[0.01em] text-[#b8aa9a];
   }
 
   .result-card-grid .classic-card-image-label {
@@ -934,7 +915,7 @@
   }
 
   .result-card-grid .classic-card-image-label span:last-child {
-    @apply text-[8px] tracking-[0.12em];
+    @apply text-[11px] tracking-[0.02em];
   }
 
   .result-structure-panel {
@@ -1145,7 +1126,11 @@
   }
 
   .result-stage {
-    padding: 1.25rem .65rem;
+    padding: 1.25rem .25rem;
+  }
+
+  .result-card-grid-three {
+    gap: .25rem;
   }
 
   .draw-intro {
@@ -1180,7 +1165,7 @@
   }
 
   .manual-card-grid-three {
-    gap: .4rem;
+    gap: .25rem;
   }
 
   .manual-table-panel {
@@ -1194,7 +1179,7 @@
 
   .manual-card-grid-three .manual-card-heading {
     gap: .1rem;
-    font-size: .67rem;
+    font-size: 11px;
     white-space: nowrap;
   }
 
@@ -1222,26 +1207,26 @@
   }
 
   .manual-card-grid-three .grid {
-    gap: .2rem;
+    gap: .25rem;
   }
 
   .manual-card-grid-three .manual-card-preview-empty {
     padding: .2rem;
-    font-size: .65rem;
+    font-size: 11px;
     line-height: 1rem;
   }
 
   .manual-card-grid-three .classic-card-image-label {
-    inset: auto .2rem .2rem;
+    inset: auto .25rem .25rem;
     padding: .1rem;
   }
 
   .manual-card-grid-three .classic-card-image-label span:first-child {
-    font-size: .6rem;
+    font-size: 11px;
   }
 
   .manual-card-grid-three .classic-card-image-label span:last-child {
-    font-size: .45rem;
+    font-size: 11px;
   }
 
   .manual-card-grid-three .classic-card-frame,
@@ -1258,7 +1243,7 @@
 
   .manual-card-grid-three .classic-card-name,
   .result-card-grid-three .classic-card-name {
-    font-size: .65rem;
+    font-size: 11px;
   }
 
   .manual-card-grid-three .classic-card-arcana,
@@ -1269,25 +1254,83 @@
   }
 
   .drawn-card-grid-three .classic-card-image-label {
-    inset-inline: .2rem;
-    bottom: .2rem;
+    inset-inline: .25rem;
+    bottom: .25rem;
     padding: .15rem .2rem;
   }
 
   .drawn-card-grid-three .classic-card-image-label span:first-child {
-    font-size: .68rem;
+    font-size: 11px;
   }
 
   .drawn-card-grid-three .classic-card-image-label span:last-child {
-    font-size: .48rem;
+    font-size: 11px;
   }
 
   .result-card-grid .classic-card-image-label span:first-child {
-    font-size: .58rem;
+    font-size: 11px;
   }
 
   .result-card-grid .classic-card-image-label span:last-child {
-    font-size: .44rem;
+    font-size: 11px;
+  }
+
+  .result-page .result-back-link {
+    display: flex;
+    width: max-content;
+    margin-inline: auto;
+  }
+
+  .reading-result-content {
+    text-align: center;
+  }
+
+  .result-overview-heading,
+  .result-reading-heading,
+  .result-structure-heading {
+    position: relative;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .result-overview-heading > div,
+  .result-reading-heading > div {
+    text-align: center;
+  }
+
+  .result-seal {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .result-seal {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .result-answer-text,
+  .result-reading-copy,
+  .result-text,
+  .error-box {
+    text-align: center;
+  }
+
+  .result-reading-panel {
+    border-top: 1px solid rgba(201, 168, 106, .5);
+    border-left: 0;
+  }
+
+  .result-advice {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .result-structure-item {
+    border-left: 0;
+    padding-left: 0;
+    text-align: center;
   }
 
 }

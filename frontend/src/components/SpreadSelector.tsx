@@ -12,7 +12,6 @@ export default function SpreadSelector({ spreads, selected, description, disable
   return (
     <section className="panel draw-spread-panel">
       <div>
-        <p className="section-kicker">选择牌阵</p>
         <h2 className="font-display text-2xl text-paleGold">选择牌阵</h2>
         <p className="mt-2 text-sm leading-6 text-[#b8aa9a]">{description}</p>
       </div>

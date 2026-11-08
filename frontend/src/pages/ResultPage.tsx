@@ -42,7 +42,7 @@ export default function ResultPage() {
       <section className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-5">
         <div className="panel text-center">
           <h1 className="font-display text-4xl text-paleGold">还没有解读结果</h1>
-          <p className="mt-4 text-[#d8cbbb]">请先完成一次塔罗解读。</p>
+          <p className="mt-4 text-[#b8aa9a]">请先完成一次塔罗解读。</p>
           <Link className="gold-button mt-8 inline-flex" to="/reading">
             <ArrowLeft size={18} />
             返回解读
@@ -55,8 +55,8 @@ export default function ResultPage() {
   const returnPath = reading.reading_source === "manual" ? "/reading" : "/";
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">
-      <Link className="mb-6 inline-flex items-center gap-2 text-sm text-oracleGold hover:text-paleGold" to={returnPath}>
+    <section className="result-page mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">
+      <Link className="result-back-link mb-6 inline-flex items-center gap-2 text-sm text-oracleGold hover:text-paleGold" to={returnPath}>
         <ArrowLeft size={16} />
         重新解读
       </Link>

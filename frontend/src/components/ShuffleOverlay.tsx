@@ -81,9 +81,6 @@ export default function ShuffleOverlay({ exiting, onComplete, reshuffling }: Shu
           <div className="shuffle-stage-glow" />
           <div className="shuffle-stage-ring shuffle-stage-ring-outer" />
           <div className="shuffle-stage-ring shuffle-stage-ring-inner" />
-          <span className="shuffle-stage-star shuffle-stage-star-one">✧</span>
-          <span className="shuffle-stage-star shuffle-stage-star-two">✦</span>
-          <span className="shuffle-stage-star shuffle-stage-star-three">✧</span>
           {!canRender3d ? (
             <ShuffleFallback onComplete={onComplete} reducedMotion={reducedMotion} />
           ) : (
@@ -95,7 +92,6 @@ export default function ShuffleOverlay({ exiting, onComplete, reshuffling }: Shu
           )}
         </div>
         <div className="shuffle-overlay-caption">
-          <span className="shuffle-caption-ornament" aria-hidden="true">✦</span>
           <span className="shuffle-caption-title">{reshuffling ? "正在重新洗牌" : "正在洗牌"}</span>
           <span className="shuffle-caption-hint">静下心来，等待牌阵展开</span>
         </div>
