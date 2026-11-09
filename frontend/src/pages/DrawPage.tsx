@@ -58,6 +58,8 @@ export default function DrawPage() {
   const deckFanRef = useRef<HTMLDivElement>(null);
   const shuffledDeckRef = useRef<DrawnCard[]>([]);
   const touchPointerId = useRef<number | null>(null);
+  const touchStartPoint = useRef<{ x: number; y: number } | null>(null);
+  const touchClickGuardUntil = useRef(0);
   const shuffleCompleteRef = useRef<(() => void) | null>(null);
 
   const markShuffleComplete = useCallback(() => {
@@ -155,6 +157,7 @@ export default function DrawPage() {
     const targetIndex = cards.findIndex((item) => !item.card_name);
     if (targetIndex < 0 || !deck.some((item) => item?.card_name === card.card_name)) return;
 
+    setTouchActiveIndex(null);
     setDeck((current) => current.map((item) => item?.card_name === card.card_name ? null : item));
     setCards((current) =>
       current.map((item, index) =>
@@ -207,6 +210,7 @@ export default function DrawPage() {
   function handleDeckTouchStart(event: TouchEvent<HTMLDivElement>) {
     if (isComplete || event.touches.length === 0) return;
     const touch = event.touches[0];
+    touchStartPoint.current = { x: touch.clientX, y: touch.clientY };
     updateTouchActiveIndex(touch.clientX, touch.clientY);
   }
 
@@ -216,8 +220,26 @@ export default function DrawPage() {
     updateTouchActiveIndex(touch.clientX, touch.clientY);
   }
 
+  function handleDeckTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    const touch = event.changedTouches[0];
+    const start = touchStartPoint.current;
+    touchStartPoint.current = null;
+    if (touch && start && Math.hypot(touch.clientX - start.x, touch.clientY - start.y) <= 12) {
+      const index = getDeckIndexAtPoint(touch.clientX, touch.clientY);
+      const card = index === null ? null : deck[index];
+      if (card && !isComplete && !deckLoading) {
+        touchClickGuardUntil.current = Date.now() + 500;
+        drawCard(card);
+      }
+    } else if (touch) {
+      updateTouchActiveIndex(touch.clientX, touch.clientY);
+    }
+    touchPointerId.current = null;
+  }
+
   function clearDeckTouch() {
     touchPointerId.current = null;
+    touchStartPoint.current = null;
     setTouchActiveIndex(null);
   }
 
@@ -298,14 +320,13 @@ export default function DrawPage() {
               aria-label="可抽取的塔罗牌"
               className={`deck-fan deck-fan-ready ${isComplete ? "deck-fan-complete" : ""}`}
               onTouchCancel={clearDeckTouch}
-              onTouchEnd={clearDeckTouch}
+              onTouchEnd={handleDeckTouchEnd}
               onTouchMove={handleDeckTouchMove}
               onTouchStart={handleDeckTouchStart}
               onPointerCancel={clearDeckTouch}
               onPointerDown={handleDeckPointerDown}
-              onPointerLeave={clearDeckTouch}
               onPointerMove={handleDeckPointerMove}
-              onPointerUp={clearDeckTouch}
+              onPointerUp={() => { touchPointerId.current = null; }}
               ref={deckFanRef}
             >
               {deck.map((card, index) => card ? (
@@ -316,7 +337,9 @@ export default function DrawPage() {
                   data-deck-index={index}
                   disabled={isComplete}
                   key={card.card_name}
-                  onClick={() => drawCard(card)}
+                  onClick={() => {
+                    if (Date.now() >= touchClickGuardUntil.current) drawCard(card);
+                  }}
                   style={fanStyle(index, deck.length)}
                   type="button"
                 >
