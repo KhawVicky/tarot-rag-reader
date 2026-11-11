@@ -100,3 +100,58 @@ def test_unrelated_source_is_not_sent_just_because_question_words_overlap(monkey
 
     contexts = vector_store.retrieve_contexts("工作关系如何", "单张牌", [card])
     assert all(c.source != "tarot_source_text" for c in contexts)
+
+
+def test_source_principles_match_selected_minor_suits_and_numbers(monkeypatch, tmp_path):
+    cards = [
+        DrawnCard(card_name="权杖二", orientation="upright"),
+        DrawnCard(card_name="圣杯二", orientation="reversed"),
+        DrawnCard(card_name="宝剑国王", orientation="upright"),
+    ]
+    source = tmp_path / "source.txt"
+    source.write_text(
+        "權杖二\nTWO of WANDS\n★牌義推演\n行动的选择。\n★逆位解析\n迟疑。\n"
+        "聖杯二\nTWO of CUPS\n★牌義推演\n关系的结合。\n★逆位解析\n关系的失衡。\n"
+        "寶劍國王\nKING of SWORDS\n★牌義推演\n清晰的判断。\n★逆位解析\n固执。\n"
+        "◎權杖牌組──火\n火代表行动。\n◎聖杯牌組──水\n水代表感情。\n"
+        "◎寶劍牌組──風\n风代表思考。\n◎錢幣牌組──土\n土代表物质。\n"
+        "◎2是結合與對立\n二表示两种力量。\n◎1是開始\n一表示开始。\n"
+        "◎ 注意相似牌與相反牌\n比较牌之间的联系。\n"
+        "◎ 將所有的牌結合成一個故事\n将牌整合。\n",
+        encoding="utf-8",
+    )
+    metadata = [("权杖", 2), ("圣杯", 2), ("宝剑", 14)]
+    chunks = [
+        _chunk(f"{card.card_name}:{section}", f"{card.card_name} {section}", source="tarot_card_catalog",
+               card_name=card.card_name, section=section, arcana="minor", suit=suit, number=number)
+        for card, (suit, number) in zip(cards, metadata) for section in ("general", "orientation", "symbolic_links")
+    ]
+    chunks.append(_chunk("source", source.read_text(encoding="utf-8"), source="tarot_source_text", file_name=source.name))
+    monkeypatch.setattr(vector_store, "build_knowledge_chunks", lambda: chunks)
+    monkeypatch.setattr(vector_store, "get_settings", lambda: SimpleNamespace(tarot_source_text=str(source)))
+
+    contexts = vector_store.retrieve_contexts("这段关系如何", "三张牌", cards)
+    principles = next(c for c in contexts if c.metadata.get("section") == "element_number_principles")
+    assert set(principles.metadata["suits"]) == {"权杖", "圣杯", "宝剑"}
+    assert principles.metadata["numbers"] == [2]
+    assert "土代表物质" not in principles.content
+    assert all(any(c.metadata.get("section") == "symbolic_links" and c.metadata.get("card_name") == card.card_name
+                   for c in contexts) for card in cards)
+    assert {c.metadata["source_card_name"] for c in contexts if c.metadata.get("section") == "card_specific"} == {
+        card.card_name for card in cards
+    }
+
+
+def test_reversed_source_handles_repeated_heading_and_skips_missing_reverse():
+    source = (
+        "錢幣三\nTHREE of PENTACLES\n★牌義推演\n正位内容。\n"
+        "★牌義推演\n錢幣三逆位说明团队失衡。\n★葵花錦囊\n结束。\n"
+        "寶劍二\nTWO of SWORDS\n★牌義推演\n只有正位内容。\n"
+    )
+    cards = [DrawnCard(card_name="星币三", orientation="reversed"),
+             DrawnCard(card_name="宝剑二", orientation="reversed")]
+    contexts = vector_store._structured_source_contexts(source, "source.txt", "工作", cards, {c.card_name for c in cards})
+    assert len(contexts) == 1
+    assert contexts[0].metadata["source_card_name"] == "星币三"
+    assert contexts[0].metadata["orientation"] == "reversed"
+    assert "团队失衡" in contexts[0].content and "正位内容" not in contexts[0].content

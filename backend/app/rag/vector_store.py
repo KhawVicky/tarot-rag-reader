@@ -131,15 +131,24 @@ def _structured_source_contexts(
         if not section:
             continue
         reversed_marker = next((marker for marker in ("★逆位解析", "★逆位解讀", "★逆位解读") if marker in section), None)
-        if card.orientation == "reversed" and reversed_marker:
-            body = section.split(reversed_marker, 1)[1]
+        if card.orientation == "reversed":
+            if reversed_marker:
+                body = section.split(reversed_marker, 1)[1]
+            else:
+                headings = list(re.finditer(r"(?m)^★(?:牌義推演|牌义推演|正位解析)[ \t]*$", section))
+                reverse_heading = next((heading for heading in headings[1:] if re.match(
+                    r"[^\r\n]{0,20}逆位", section[heading.end():].lstrip("\r\n \t")
+                )), None)
+                if not reverse_heading:
+                    continue
+                body = section[reverse_heading.end():]
             orientation = "reversed"
         else:
             body = section.split(reversed_marker, 1)[0] if reversed_marker else section
             marker = next((value for value in ("★牌義推演", "★牌义推演", "★正位解析") if value in body), None)
             if marker:
                 body = body.split(marker, 1)[1]
-            orientation = "upright" if card.orientation == "upright" else "general"
+            orientation = "upright"
         body = re.split(r"\n★", body, maxsplit=1)[0]
         excerpts = split_text(body.strip(), max_chars=850, overlap=100)
         if not excerpts:
@@ -165,6 +174,47 @@ def _structured_method_context(text: str, file_name: str) -> RetrievedContext | 
         return None
     return RetrievedContext(source="tarot_source_text", content="\n".join(excerpts), metadata={
         "source": "tarot_source_text", "file_name": file_name, "section": "interpretation_method",
+    })
+
+
+def _structured_principles_context(
+    text: str, file_name: str, cards: list[DrawnCard], rows: list[tuple[str, str, dict]]
+) -> RetrievedContext | None:
+    """Select the source's suit and number principles for the actual minor cards."""
+    suits: set[str] = set()
+    numbers: set[int] = set()
+    for card in cards:
+        metadata = next((row[2] for row in rows if row[2].get("card_name") == card.card_name
+                         and row[2].get("section") == "orientation"), {})
+        if metadata.get("arcana") != "minor":
+            continue
+        suit = metadata.get("suit")
+        number = metadata.get("number")
+        if suit in _SOURCE_SUITS:
+            suits.add(suit)
+        if isinstance(number, int) and 1 <= number <= 10:
+            numbers.add(number)
+
+    excerpts: list[str] = []
+    included_suits: list[str] = []
+    included_numbers: list[int] = []
+    for suit in sorted(suits):
+        heading = _SOURCE_SUITS[suit] + "牌組"
+        match = re.search(r"(?m)^◎\s*" + re.escape(heading) + r"[^\r\n]*\r?\n([^\r\n]+)", text)
+        if match:
+            excerpts.append(f"{heading}：{match.group(1).strip()[:350]}")
+            included_suits.append(suit)
+    for number in sorted(numbers):
+        digits = "|".join(re.escape(value) for value in {str(number), str(number).translate(str.maketrans('0123456789', '０１２３４５６７８９'))})
+        match = re.search(r"(?m)^◎\s*(?:" + digits + r")是[^\r\n]*\r?\n([^\r\n]+)", text)
+        if match:
+            excerpts.append(f"数字{number}：{match.group(1).strip()[:350]}")
+            included_numbers.append(number)
+    if not excerpts:
+        return None
+    return RetrievedContext(source="tarot_source_text", content="\n".join(excerpts), metadata={
+        "source": "tarot_source_text", "file_name": file_name, "section": "element_number_principles",
+        "suits": included_suits, "numbers": included_numbers,
     })
 
 
@@ -200,7 +250,7 @@ def _source_relevance(text: str, question: str, spread_name: str, cards: list[Dr
     return score
 
 
-def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], limit: int = 12) -> list[RetrievedContext]:
+def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], limit: int = 18) -> list[RetrievedContext]:
     # Render Free can terminate native Chroma operations with status 132 on request.
     # The deployed catalog is small enough to rank in-process without loading Chroma.
     chunks = build_knowledge_chunks()
@@ -254,6 +304,9 @@ def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], l
         method = _structured_method_context(source_text, source_path.name) if structured_sources and len(cards) > 1 else None
         if method and len(contexts) < limit:
             contexts.append(method)
+        principles = _structured_principles_context(source_text, source_path.name, cards, rows) if structured_sources else None
+        if principles and len(contexts) < limit:
+            contexts.append(principles)
 
     for card in cards:
         card_rows = [row for row in rows if row[2].get("card_name") == card.card_name and row[2].get("section") == "symbolic_links"]
