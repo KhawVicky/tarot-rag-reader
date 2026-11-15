@@ -52,6 +52,51 @@ def test_complete_multi_card_reading_needs_no_retry(monkeypatch):
     assert "本次综合牌面" not in result.spread_synthesis
 
 
+def test_reading_without_separate_advice_remains_valid(monkeypatch):
+    response = {"spread_synthesis": "星币二与宝剑皇后相互对照，月亮提示不确定性。", "direct_answer": "目前结果仍不明朗。"}
+    calls = _prepare_generation(monkeypatch, [response])
+    result = gemini_client.generate_reading("这次面试会成功吗？", "过去 / 现在 / 未来", CARDS, [])
+    assert result.direct_answer == "目前结果仍不明朗。"
+    assert result.advice == ""
+    assert "这次面试会成功吗？" in calls[0]
+    assert "Spread: 过去 / 现在 / 未来" in calls[0]
+    assert all(card.position in calls[0] for card in CARDS)
+
+
+def test_unrequested_advice_is_removed_from_outcome_answer(monkeypatch):
+    response = _reading("星币二与宝剑皇后相互对照，月亮提示不确定性。")
+    _prepare_generation(monkeypatch, [response])
+    result = gemini_client.generate_reading("这次面试会成功吗？", "过去 / 现在 / 未来", CARDS, [])
+    assert result.advice == ""
+    assert result.direct_answer == response["direct_answer"]
+
+
+@pytest.mark.parametrize("question", ["我如何改善工作中的沟通？", "我接下来该怎么做？", "请给我一些建议。", "有什么办法改善关系？"])
+def test_explicit_action_questions_keep_relevant_advice(monkeypatch, question):
+    response = _reading("星币二与宝剑皇后相互对照，月亮提示不确定性。")
+    _prepare_generation(monkeypatch, [response])
+    result = gemini_client.generate_reading(question, "三张牌", CARDS, [])
+    assert result.advice == response["advice"]
+
+
+def test_advice_position_is_preserved_without_requiring_a_separate_panel(monkeypatch):
+    cards = [card.model_copy(update={"position": position}) for card, position in zip(CARDS, ["现状", "挑战", "建议"])]
+    response = {"spread_synthesis": "星币二说明现状，宝剑皇后显示挑战，月亮在建议位置提示谨慎辨认信息。", "direct_answer": "需要先弄清信息。", "advice": ""}
+    calls = _prepare_generation(monkeypatch, [response])
+    result = gemini_client.generate_reading("目前的情况如何？", "现状 / 挑战 / 建议", cards, [])
+    assert result.advice == ""
+    assert "月亮在建议位置" in result.spread_synthesis
+    assert "Position: 建议 | Card: 月亮" in calls[0]
+
+
+def test_advice_position_can_keep_distinct_advice(monkeypatch):
+    cards = [card.model_copy(update={"position": position}) for card, position in zip(CARDS, ["现状", "挑战", "建议"])]
+    response = _reading("星币二说明现状，宝剑皇后显示挑战，月亮在建议位置提示谨慎辨认信息。")
+    _prepare_generation(monkeypatch, [response])
+    result = gemini_client.generate_reading("目前的情况如何？", "现状 / 挑战 / 建议", cards, [])
+    assert result.advice == response["advice"]
+
+
 def test_incomplete_multi_card_reading_is_repaired(monkeypatch):
     calls = _prepare_generation(monkeypatch, [
         _reading("星币二暗示需要平衡。"),

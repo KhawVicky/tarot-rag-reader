@@ -13,6 +13,17 @@ from app.models import DrawnCard, ReadingResult, RetrievedContext
 
 logger = logging.getLogger(__name__)
 _TRANSIENT_GEMINI_CODES = {429, 500, 502, 503, 504}
+_EXPLICIT_ADVICE = re.compile(
+    r"建议|建議|忠告|对策|對策|下一步|行动方案|行動方案|"
+    r"(?:有什么|有什麼|有何)(?:办法|辦法|方法|策略)|"
+    r"(?:怎么办|怎麼辦|该做什么|該做什麼|应该做什么|應該做什麼|能做什么|能做什麼)"
+)
+_ACTION_QUESTION = re.compile(
+    r"(?:如何|怎么|怎麼|怎样|怎樣).{0,8}"
+    r"(?:做|办|辦|处理|處理|应对|應對|改善|提升|解决|解決|争取|爭取|沟通|溝通|"
+    r"修复|修復|改变|改變|选择|選擇|规划|規劃|行动|行動|避免|面对|面對|"
+    r"准备|準備|经营|經營|调整|調整|开始|開始|推进|推進)"
+)
 
 
 def _load_system_prompt() -> str:
@@ -68,6 +79,14 @@ def _ensure_integrated_multi_card_fields(parsed: dict, cards: list[DrawnCard]) -
 def _missing_card_names(parsed: dict, cards: list[DrawnCard]) -> list[str]:
     synthesis = str(parsed.get("spread_synthesis") or "")
     return [card.card_name for card in cards if card.card_name not in synthesis]
+
+
+def _allows_separate_advice(question: str, cards: list[DrawnCard]) -> bool:
+    return bool(
+        _EXPLICIT_ADVICE.search(question)
+        or _ACTION_QUESTION.search(question)
+        or any(card.position in {"建议", "建議"} for card in cards)
+    )
 
 
 def generate_reading(
@@ -147,5 +166,7 @@ def generate_reading(
         except Exception as error:
             logger.warning("Could not repair incomplete multi-card reading: %s", type(error).__name__)
     parsed = _ensure_integrated_multi_card_fields(parsed, cards)
+    if not _allows_separate_advice(question, cards):
+        parsed["advice"] = ""
     return ReadingResult.model_validate(parsed)
 

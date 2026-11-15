@@ -63,7 +63,7 @@ class ReadingResult(BaseModel):
     numerology_analysis: str = ""
     overall_message: str = ""
     direct_answer: str
-    advice: str
+    advice: str = ""
     reading_notice: str = ""
 
 

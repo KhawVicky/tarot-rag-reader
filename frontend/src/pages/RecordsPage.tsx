@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -7,7 +7,7 @@ import PageIntro from "../components/PageIntro";
 import ReadingResultContent from "../components/ReadingResultContent";
 import type { CardCatalogItem, ReadingRecord } from "../types";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
@@ -21,10 +21,10 @@ export default function RecordsPage() {
   const [records, setRecords] = useState<ReadingRecord[]>([]);
   const [cardsCatalog, setCardsCatalog] = useState<CardCatalogItem[]>([]);
   const [selectedRecord, setSelectedRecord] = useState<ReadingRecord | null>(null);
-  const [nextOffset, setNextOffset] = useState(0);
+  const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingPage, setLoadingPage] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -33,7 +33,6 @@ export default function RecordsPage() {
       .then(([history, catalog]) => {
         if (!active) return;
         setRecords(history.records);
-        setNextOffset(history.next_offset);
         setHasMore(history.has_more);
         setCardsCatalog(catalog);
       })
@@ -59,19 +58,25 @@ export default function RecordsPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function loadMore() {
-    if (loadingMore || !hasMore) return;
-    setLoadingMore(true);
+  async function changePage(nextPage: number) {
+    if (loadingPage || nextPage < 1 || (nextPage > page && !hasMore)) return;
+    setLoadingPage(true);
     setError("");
     try {
-      const history = await fetchReadingRecords(nextOffset, PAGE_SIZE);
-      setRecords((current) => [...current, ...history.records]);
-      setNextOffset(history.next_offset);
+      const history = await fetchReadingRecords((nextPage - 1) * PAGE_SIZE, PAGE_SIZE);
+      if (history.records.length === 0 && nextPage > 1) {
+        setError("这一页的记录已不可用，请返回上一页或刷新页面。");
+        if (nextPage > page) setHasMore(false);
+        return;
+      }
+      setRecords(history.records);
+      setPage(nextPage);
       setHasMore(history.has_more);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "更早的记录暂时无法载入。");
+      setError(reason instanceof Error ? reason.message : "记录暂时无法载入，请稍后再试。");
     } finally {
-      setLoadingMore(false);
+      setLoadingPage(false);
     }
   }
 
@@ -143,12 +148,16 @@ export default function RecordsPage() {
         </div>
       )}
 
-      {!selectedRecord && hasMore && (
-        <div className="record-load-more-wrap">
-          <button className="ghost-button record-load-more" disabled={loadingMore} onClick={loadMore} type="button">
-            {loadingMore ? "载入中…" : "载入更早记录"}
+      {!loading && records.length > 0 && (page > 1 || hasMore) && (
+        <nav aria-label="记录分页" className="record-pagination">
+          <button className="ghost-button record-page-button" disabled={loadingPage || page === 1} onClick={() => changePage(page - 1)} type="button">
+            <ChevronLeft aria-hidden="true" size={16} /> 上一页
           </button>
-        </div>
+          <span aria-live="polite" className="record-page-number">{loadingPage ? "载入中…" : `第 ${page} 页`}</span>
+          <button className="ghost-button record-page-button" disabled={loadingPage || !hasMore} onClick={() => changePage(page + 1)} type="button">
+            下一页 <ChevronRight aria-hidden="true" size={16} />
+          </button>
+        </nav>
       )}
     </section>
   );

@@ -1,5 +1,13 @@
 # Findings
 
+## 原文检索加强（2026-11-11）
+
+- 用户原始文本约 392 KB，未纳入 Git；Render Secret Files 限额每服务合计 1 MB，可在 `/etc/secrets/` 提供给服务，避免提交整本原文。来源：https://render.com/docs/configure-environment-variables
+- 书中包括牌面正逆位、花色元素、数字牌以及解牌方法；当前 12 段限制可能导致三张牌中后一张的象征资料被挤掉。
+- 已有历史分页改动尚未提交，需要保留。
+- Render `tarot-api` 已保存原文私有文件和路径；`ad2c533` 构建得到 412 个知识片段。线上模拟解读实际返回原文牌义、解牌方法和元素数字资料。
+- 原文文件不进入 Git，但检索到的片段会发给 Gemini，并保存在 Neon 及出现在解读和记录 API 响应中。
+
 ## Existing architecture
 
 - Frontend: React 19 + TypeScript + Vite + Tailwind; routes are declared in `frontend/src/main.tsx`.
