@@ -97,6 +97,7 @@ _SOURCE_COURTS = {"侍从": "侍者", "骑士": "騎士", "皇后": "王后", "�
 _QUESTION_CHARS = str.maketrans({
     "这": "這", "们": "們", "关": "關", "系": "係", "沟": "溝", "会": "會", "应": "應",
     "该": "該", "现": "現", "职": "職", "选": "選", "择": "擇", "发": "發", "试": "試",
+    "学": "學", "习": "習", "数": "數", "据": "據", "资": "資", "业": "業", "动": "動",
 })
 _CARD_HEADING = re.compile(r"(?m)^(?P<title>[^\r\n]{1,12})\r?\n[A-Za-z][A-Za-z .']{1,70}\s*$")
 
@@ -113,6 +114,26 @@ def _source_card_names(card_name: str) -> set[str]:
     return names
 
 
+def _upright_subsection_excerpt(body: str, question: str) -> str:
+    headings = list(re.finditer(r"(?m)^★([^\r\n]+)", body))
+    sections = {}
+    for index, heading in enumerate(headings):
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(body)
+        sections.setdefault(heading.group(1).strip(), body[heading.end():end].strip())
+
+    excerpts = []
+    for label, max_chars in (("人物", 600), ("事件", 220)):
+        chunks = split_text(sections.get(label, ""), max_chars=max_chars, overlap=80)
+        if chunks:
+            best = max(chunks, key=lambda item: _source_relevance(item, question, "", []))
+            excerpts.append(f"{label}：{best}")
+    if excerpts:
+        return "\n".join(excerpts)
+
+    chunks = split_text(sections.get("牌面描述", ""), max_chars=850, overlap=100)
+    return max(chunks, key=lambda item: _source_relevance(item, question, "", [])) if chunks else ""
+
+
 def _structured_source_contexts(
     text: str, file_name: str, question: str, cards: list[DrawnCard], catalog_names: set[str]
 ) -> list[RetrievedContext]:
@@ -126,6 +147,7 @@ def _structured_source_contexts(
         sections.setdefault(name, text[heading.end():end])
 
     contexts = []
+    normalized_question = question.translate(_QUESTION_CHARS)
     for card in cards:
         section = sections.get(card.card_name)
         if not section:
@@ -148,12 +170,20 @@ def _structured_source_contexts(
             marker = next((value for value in ("★牌義推演", "★牌义推演", "★正位解析") if value in body), None)
             if marker:
                 body = body.split(marker, 1)[1]
+            else:
+                subsection_excerpt = _upright_subsection_excerpt(body, normalized_question)
+                if subsection_excerpt:
+                    contexts.append(RetrievedContext(
+                        source="tarot_source_text",
+                        content=subsection_excerpt,
+                        metadata={"source": "tarot_source_text", "file_name": file_name, "section": "card_specific", "source_card_name": card.card_name, "orientation": "upright"},
+                    ))
+                    continue
             orientation = "upright"
         body = re.split(r"\n★", body, maxsplit=1)[0]
         excerpts = split_text(body.strip(), max_chars=850, overlap=100)
         if not excerpts:
             continue
-        normalized_question = question.translate(_QUESTION_CHARS)
         excerpt = max(excerpts, key=lambda item: _source_relevance(item, normalized_question, "", []))
         contexts.append(RetrievedContext(
             source="tarot_source_text",
@@ -164,9 +194,16 @@ def _structured_source_contexts(
     return contexts
 
 
-def _structured_method_context(text: str, file_name: str) -> RetrievedContext | None:
+def _structured_method_context(
+    text: str, file_name: str, principles: RetrievedContext | None = None
+) -> RetrievedContext | None:
     excerpts = []
-    for heading in ("注意相似牌與相反牌", "將所有的牌結合成一個故事"):
+    headings = ["注意相似牌與相反牌", "將所有的牌結合成一個故事"]
+    if principles and principles.metadata.get("repeated_numbers"):
+        headings.append("尋找同號牌")
+    if principles and principles.metadata.get("repeated_suits"):
+        headings.append("數小牌四個牌組的比例")
+    for heading in headings:
         match = re.search(r"◎\s*" + re.escape(heading) + r"\s*\n([^\n]+)", text)
         if match:
             excerpts.append(f"{heading}：{match.group(1).strip()}")
@@ -183,6 +220,8 @@ def _structured_principles_context(
     """Select the source's suit and number principles for the actual minor cards."""
     suits: set[str] = set()
     numbers: set[int] = set()
+    suit_cards: dict[str, list[str]] = {}
+    number_cards: dict[int, list[str]] = {}
     for card in cards:
         metadata = next((row[2] for row in rows if row[2].get("card_name") == card.card_name
                          and row[2].get("section") == "orientation"), {})
@@ -192,8 +231,10 @@ def _structured_principles_context(
         number = metadata.get("number")
         if suit in _SOURCE_SUITS:
             suits.add(suit)
+            suit_cards.setdefault(suit, []).append(card.card_name)
         if isinstance(number, int) and 1 <= number <= 10:
             numbers.add(number)
+            number_cards.setdefault(number, []).append(card.card_name)
 
     excerpts: list[str] = []
     included_suits: list[str] = []
@@ -215,6 +256,8 @@ def _structured_principles_context(
     return RetrievedContext(source="tarot_source_text", content="\n".join(excerpts), metadata={
         "source": "tarot_source_text", "file_name": file_name, "section": "element_number_principles",
         "suits": included_suits, "numbers": included_numbers,
+        "repeated_suits": {suit: names for suit, names in sorted(suit_cards.items()) if len(names) > 1},
+        "repeated_numbers": {str(number): names for number, names in sorted(number_cards.items()) if len(names) > 1},
     })
 
 
@@ -301,10 +344,10 @@ def retrieve_contexts(question: str, spread_name: str, cards: list[DrawnCard], l
         for context in structured_sources:
             if len(contexts) < limit:
                 contexts.append(context)
-        method = _structured_method_context(source_text, source_path.name) if structured_sources and len(cards) > 1 else None
+        principles = _structured_principles_context(source_text, source_path.name, cards, rows) if structured_sources else None
+        method = _structured_method_context(source_text, source_path.name, principles) if structured_sources and len(cards) > 1 else None
         if method and len(contexts) < limit:
             contexts.append(method)
-        principles = _structured_principles_context(source_text, source_path.name, cards, rows) if structured_sources else None
         if principles and len(contexts) < limit:
             contexts.append(principles)
 

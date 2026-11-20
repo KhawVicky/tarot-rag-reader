@@ -7,7 +7,7 @@ from google.genai.errors import APIError
 
 from app import main
 from app.llm import gemini_client
-from app.models import DrawnCard, ReadingRequest
+from app.models import DrawnCard, ReadingRequest, RetrievedContext
 
 
 CARDS = [
@@ -121,6 +121,45 @@ def test_single_card_legacy_analysis_still_displays():
     parsed = {"single_card_analysis": ["太阳正位提示积极进展。"]}
     result = gemini_client._ensure_integrated_multi_card_fields(parsed, [DrawnCard(card_name="太阳", orientation="upright")])
     assert result["spread_synthesis"] == "太阳正位提示积极进展。"
+    assert result["single_card_analysis"] == []
+
+
+def test_new_single_card_reading_does_not_return_separate_legacy_analysis(monkeypatch):
+    response = {
+        "spread_synthesis": "宝剑国王正位提示运用专业知识。",
+        "direct_answer": "用有条理的方法准备考试。",
+        "single_card_analysis": ["重复的单牌解读"],
+        "card_interaction": "重复的牌组分析",
+        "element_analysis": "单独的元素分析",
+        "numerology_analysis": "数字14的错误解读",
+        "overall_message": "重复的整体讯息",
+    }
+    _prepare_generation(monkeypatch, [response])
+    card = DrawnCard(card_name="宝剑国王", orientation="upright")
+    result = gemini_client.generate_reading("我该如何准备考试？", "单张牌", [card], [])
+
+    assert result.direct_answer == response["direct_answer"]
+    assert result.spread_synthesis == response["spread_synthesis"]
+    assert result.single_card_analysis == []
+    assert not any([result.card_interaction, result.element_analysis, result.numerology_analysis, result.overall_message])
+
+
+def test_repeated_card_patterns_are_visible_in_the_generation_request(monkeypatch):
+    cards = [DrawnCard(card_name="星币二", orientation="upright"),
+             DrawnCard(card_name="宝剑二", orientation="reversed"),
+             DrawnCard(card_name="权杖三", orientation="upright")]
+    response = _reading("星币二与宝剑二形成呼应，权杖三指向发展。")
+    calls = _prepare_generation(monkeypatch, [response])
+    context = RetrievedContext(
+        source="tarot_source_text", content="数字2：二代表两种力量的平衡。",
+        metadata={"section": "element_number_principles",
+                  "repeated_numbers": {"2": ["星币二", "宝剑二"]}, "repeated_suits": {}},
+    )
+    gemini_client.generate_reading("怎样比较两个工作机会？", "三张牌", cards, [context])
+
+    assert "Repeated number 2: 星币二, 宝剑二" in calls[0]
+    assert "Source principle: 二代表两种力量的平衡。" in calls[0]
+    assert calls[0].index("Repeated number 2") < calls[0].index("Retrieved RAG context")
 
 
 def test_transient_model_error_returns_readable_service_error(monkeypatch):

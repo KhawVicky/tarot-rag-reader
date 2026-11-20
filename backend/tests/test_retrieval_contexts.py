@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from app.models import DrawnCard
 from app.rag.chunking import KnowledgeChunk
 from app.rag import vector_store
@@ -117,7 +119,9 @@ def test_source_principles_match_selected_minor_suits_and_numbers(monkeypatch, t
         "◎寶劍牌組──風\n风代表思考。\n◎錢幣牌組──土\n土代表物质。\n"
         "◎2是結合與對立\n二表示两种力量。\n◎1是開始\n一表示开始。\n"
         "◎ 注意相似牌與相反牌\n比较牌之间的联系。\n"
-        "◎ 將所有的牌結合成一個故事\n将牌整合。\n",
+        "◎ 將所有的牌結合成一個故事\n将牌整合。\n"
+        "◎ 尋找同號牌\n相同的数字代表共同主题。\n"
+        "◎ 數小牌四個牌組的比例\n相同的花色会强化主题。\n",
         encoding="utf-8",
     )
     metadata = [("权杖", 2), ("圣杯", 2), ("宝剑", 14)]
@@ -134,12 +138,75 @@ def test_source_principles_match_selected_minor_suits_and_numbers(monkeypatch, t
     principles = next(c for c in contexts if c.metadata.get("section") == "element_number_principles")
     assert set(principles.metadata["suits"]) == {"权杖", "圣杯", "宝剑"}
     assert principles.metadata["numbers"] == [2]
+    assert principles.metadata["repeated_numbers"] == {"2": ["权杖二", "圣杯二"]}
+    assert principles.metadata["repeated_suits"] == {}
+    method = next(c for c in contexts if c.metadata.get("section") == "interpretation_method")
+    assert "尋找同號牌" in method.content
+    assert "數小牌四個牌組的比例" not in method.content
     assert "土代表物质" not in principles.content
     assert all(any(c.metadata.get("section") == "symbolic_links" and c.metadata.get("card_name") == card.card_name
                    for c in contexts) for card in cards)
     assert {c.metadata["source_card_name"] for c in contexts if c.metadata.get("section") == "card_specific"} == {
         card.card_name for card in cards
     }
+
+
+@pytest.mark.parametrize(("card_name", "source_name", "english"), [
+    ("宝剑国王", "寶劍國王", "KING of SWORDS"),
+    ("宝剑侍从", "寶劍侍者", "PAGE of SWORDS"),
+    ("星币皇后", "錢幣王后", "QUEEN of PENTACLES"),
+])
+def test_upright_court_card_uses_person_and_event_sections(card_name, source_name, english):
+    source = (
+        f"{source_name}\n{english}\n只有关键词\n"
+        "★牌面描述\n牌面象征。\n"
+        "★人物\n具有认真学习和独立分析的能力。\n"
+        "★事件\n适合学习新知识并安排具体行动。\n"
+        "★逆位解析\n逆位内容不能混入正位。\n"
+        "★實例\n无关的例子。\n"
+    )
+    card = DrawnCard(card_name=card_name, orientation="upright")
+    contexts = vector_store._structured_source_contexts(source, "source.txt", "如何学习？", [card], {card_name})
+
+    assert len(contexts) == 1
+    assert contexts[0].metadata["orientation"] == "upright"
+    assert "独立分析" in contexts[0].content
+    assert "具体行动" in contexts[0].content
+    assert "逆位内容" not in contexts[0].content
+    assert "无关的例子" not in contexts[0].content
+
+
+def test_court_card_relevance_matches_simplified_question_to_traditional_source():
+    source = (
+        "寶劍侍者\nPAGE of SWORDS\n关键词\n★人物\n"
+        + "其他内容。" * 160
+        + "她擅長學習新的技能。\n★事件\n可能收到消息。\n"
+        + "★逆位解析\n逆位的含义。\n"
+    )
+    card = DrawnCard(card_name="宝剑侍从", orientation="upright")
+    contexts = vector_store._structured_source_contexts(source, "source.txt", "怎样学习新技能？", [card], {card.card_name})
+    assert "學習新的技能" in contexts[0].content
+    assert "逆位的含义" not in contexts[0].content
+
+
+def test_repeated_suit_metadata_excludes_court_numbers():
+    cards = [DrawnCard(card_name="宝剑九", orientation="upright"),
+             DrawnCard(card_name="宝剑国王", orientation="upright")]
+    rows = [
+        (str(number), "", {"card_name": card.card_name, "section": "orientation", "arcana": "minor",
+                           "suit": "宝剑", "number": number})
+        for card, number in zip(cards, [9, 14])
+    ]
+    source = (
+        "◎寶劍牌組\n宝剑的思考主题。\n◎9是成果與獨處\n九的主题。\n"
+        "◎ 數小牌四個牌組的比例\n重复花色强化相关主题。\n"
+    )
+    principles = vector_store._structured_principles_context(source, "source.txt", cards, rows)
+    assert principles.metadata["numbers"] == [9]
+    assert principles.metadata["repeated_numbers"] == {}
+    assert principles.metadata["repeated_suits"] == {"宝剑": ["宝剑九", "宝剑国王"]}
+    method = vector_store._structured_method_context(source, "source.txt", principles)
+    assert "重複" in method.content or "重复" in method.content
 
 
 def test_reversed_source_handles_repeated_heading_and_skips_missing_reverse():

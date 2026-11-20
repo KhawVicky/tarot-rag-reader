@@ -59,7 +59,7 @@ def _generate_content(client: genai.Client, model: str, contents: str, config: t
 
 
 def _ensure_integrated_multi_card_fields(parsed: dict, cards: list[DrawnCard]) -> dict:
-    """Preserve legacy single-card output and flag incomplete multi-card synthesis."""
+    """Consolidate newly generated readings and flag incomplete multi-card synthesis."""
     legacy_analysis = parsed.get("single_card_analysis")
     if not parsed.get("spread_synthesis"):
         if len(cards) == 1 and isinstance(legacy_analysis, list):
@@ -67,12 +67,11 @@ def _ensure_integrated_multi_card_fields(parsed: dict, cards: list[DrawnCard]) -
         else:
             parsed["spread_synthesis"] = str(parsed.get("card_interaction", ""))
 
-    if len(cards) < 2:
-        return parsed
-
-    if _missing_card_names(parsed, cards):
+    if len(cards) > 1 and _missing_card_names(parsed, cards):
         parsed["reading_notice"] = "综合解读可能未充分涵盖所有牌面，请重新解读以获取更完整的分析。"
     parsed["single_card_analysis"] = []
+    for field in ("card_interaction", "element_analysis", "numerology_analysis", "overall_message"):
+        parsed[field] = ""
     return parsed
 
 
@@ -112,15 +111,35 @@ def generate_reading(
         f"[{index}] Source={context.source} | Metadata={context.metadata}\n{context.content}"
         for index, context in enumerate(contexts, start=1)
     ]
+    pattern_lines = []
+    for context in contexts:
+        if context.metadata.get("section") != "element_number_principles":
+            continue
+        for number, names in context.metadata.get("repeated_numbers", {}).items():
+            line = f"Repeated number {number}: {', '.join(names)}"
+            principle = re.search(rf"(?m)^数字{re.escape(str(number))}：([^\r\n]+)", context.content)
+            if principle:
+                line += f" | Source principle: {principle.group(1)}"
+            pattern_lines.append(line)
+        for suit, names in context.metadata.get("repeated_suits", {}).items():
+            pattern_lines.append(f"Repeated suit {suit}: {', '.join(names)}")
+    pattern_prompt = (
+        "Repeated patterns in the drawn cards (connect relevant patterns to the question using the supplied principles):\n"
+        + "\n".join(pattern_lines)
+    ) if pattern_lines else ""
     user_prompt = "\n\n".join(
-        [
+        part for part in [
             f"User question (the final answer must be in Simplified Chinese): {question}",
             f"Spread: {spread_name}",
             "Drawn cards:\n" + "\n".join(card_lines),
+            pattern_prompt,
             "Retrieved RAG context:\n" + "\n\n".join(context_lines),
-            "For a multi-card spread, connect every supplied card in spread_synthesis. Leave legacy analysis fields empty.",
+            "For a multi-card spread, connect every supplied card in spread_synthesis. Return only the requested fields.",
+            "Final check: answer every part of the question. If it asks for a plan during a stated period, "
+            "give at least two practical stages within that period. Present unmentioned feelings or actions "
+            "as interpretations suggested by the cards, not established facts about the person.",
             "Return exactly one JSON object and follow every system instruction.",
-        ]
+        ] if part
     )
     generation_config = types.GenerateContentConfig(
         system_instruction=_load_system_prompt(),
