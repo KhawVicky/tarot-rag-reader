@@ -4,6 +4,18 @@ Tarot RAG Reader is a Chinese-language web application for interactive tarot rea
 
 Users can draw cards from an animated deck or enter their own cards, choose a spread, and ask a question. The reading brings the cards together in the context of the question and their positions.
 
+## Screenshots
+
+**Draw a spread**
+
+![The tarot draw table with three selected cards](docs/images/draw-page.jpg)
+
+**Explore a reading**
+
+![An example tarot reading and interpretation](docs/images/reading-example.jpg)
+
+The reading shown above uses demonstration data.
+
 ## Features
 
 - **Interactive deck:** Shuffle and draw from 78 cards, each with a randomly selected upright or reversed orientation.
@@ -25,7 +37,16 @@ Users can draw cards from an animated deck or enter their own cards, choose a sp
 | Storage | PostgreSQL, psycopg |
 | RAG tooling | ChromaDB, local hash embeddings or Gemini embeddings |
 
-## How Retrieval Works
+## How It Works
+
+```mermaid
+flowchart LR
+    UI["React interface"] --> API["FastAPI backend"]
+    API --> RAG["Card and reference retrieval"]
+    RAG --> LLM["Gemini"]
+    LLM --> Result["Combined reading"]
+    API -. "Optional history" .-> DB[("PostgreSQL")]
+```
 
 The backend starts with a structured catalog containing meanings for all 78 cards. If a text or PDF reference is configured, it selects relevant passages alongside the chosen cards, positions, and orientations. The retrieved context is included in the prompt used to generate the reading.
 
@@ -33,65 +54,36 @@ The current reading path uses structured matching and keyword scoring. ChromaDB 
 
 ## Getting Started
 
-### Requirements
+**Requirements:** Python 3.10+, Node.js 20+, and a Gemini API key. PostgreSQL is optional and is needed only for saved reading history.
 
-- Python 3.10 or newer
-- Node.js 20 or newer
-- A Gemini API key
-- PostgreSQL is optional and is needed only for saved reading history
+**1. Configure:** Copy `.env.example` to `.env` in the project root and set `GEMINI_API_KEY`.
 
-### 1. Configure the environment
-
-Copy `.env.example` to `.env` in the project root and set `GEMINI_API_KEY`.
-
-```powershell
-# Windows PowerShell
-Copy-Item .env.example .env
-```
+**2. Install dependencies:**
 
 ```bash
-# macOS / Linux
-cp .env.example .env
-```
-
-Optional settings include `DATABASE_URL` for reading history and `TAROT_SOURCE_TEXT` or `TAROT_SOURCE_PDF` for your own reference material. Use an absolute path for a reference file. The reference material is not included in this repository.
-
-### 2. Install dependencies
-
-From the project root, create and activate a Python virtual environment, then install the backend and frontend dependencies.
-
-```powershell
-# Windows PowerShell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# Windows: .\.venv\Scripts\Activate.ps1
+# macOS / Linux: source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
 npm --prefix frontend ci
 ```
 
-```bash
-# macOS / Linux
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r backend/requirements.txt
-npm --prefix frontend ci
-```
-
-### 3. Run locally
-
-Start the API from the `backend` directory:
+**3. Start the backend:**
 
 ```bash
 cd backend
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal, start the frontend from the project root:
+**4. Start the frontend** in a second terminal from the project root:
 
 ```bash
 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5174
 ```
 
 Open `http://127.0.0.1:5174`. The API is available at `http://127.0.0.1:8000`.
+
+For optional history, set `DATABASE_URL`. To use your own reference material, set `TAROT_SOURCE_TEXT` or `TAROT_SOURCE_PDF` to an absolute path. Reference files are not included in this repository.
 
 ## Project Structure
 
